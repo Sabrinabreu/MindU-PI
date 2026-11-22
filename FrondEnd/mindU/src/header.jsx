@@ -13,8 +13,6 @@ export function Header({ usuario, onToggleSidebar }) {
 
   const closeMenu = () => setIsMenuOpen(false);
 
-  // Foto do profissional vem do endpoint /v1/profissionais/{id}/foto.
-  // Os outros tipos caem em iniciais.
   const fotoSrc =
     usuario?.tipo === 'PROFISSIONAL'
       ? getFotoUrl(usuario.id)

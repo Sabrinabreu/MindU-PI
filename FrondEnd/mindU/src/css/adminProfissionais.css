@@ -5,20 +5,9 @@
   padding: 3rem 1.5rem 5rem;
 }
 
-.admin-prof-header {
-  margin-bottom: 2rem;
-}
-
-.admin-prof-header h1 {
-  font-size: 2rem;
-  color: var(--primary);
-  margin: 0 0 0.4rem;
-}
-
-.admin-prof-header p {
-  color: var(--text-s);
-  font-size: 1rem;
-}
+.admin-prof-header { margin-bottom: 2rem; }
+.admin-prof-header h1 { font-size: 2rem; color: var(--primary); margin: 0 0 0.4rem; line-height: normal;}
+.admin-prof-header p { color: var(--text-s); font-size: 1rem; }
 
 /* Abas */
 .admin-prof-tabs {
@@ -155,9 +144,18 @@
   border: 1px solid var(--border);
 }
 
-.admin-prof-badge.status-pendente { background: #fef3c7; color: #92400e; }
-.admin-prof-badge.status-aprovado { background: #d1fae5; color: #065f46; }
-.admin-prof-badge.status-rejeitado { background: #fee2e2; color: #991b1b; }
+.admin-prof-badge.status-pendente {
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+.admin-prof-badge.status-aprovado {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+.admin-prof-badge.status-rejeitado {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
 
 .admin-prof-tags {
   display: flex;
@@ -200,9 +198,21 @@
   margin: 0.8rem 0;
 }
 
-.admin-prof-prazo.ok { background: var(--bg); color: var(--text-s); border: 1px solid var(--border); }
-.admin-prof-prazo.urgente { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-.admin-prof-prazo.expirado { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.admin-prof-prazo.ok {
+  background: var(--bg);
+  color: var(--text-s);
+  border: 1px solid var(--border);
+}
+.admin-prof-prazo.urgente {
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+  border: 1px solid var(--status-warn-border);
+}
+.admin-prof-prazo.expirado {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border: 1px solid var(--status-danger-border);
+}
 
 /* Ações */
 .admin-prof-actions {
@@ -238,7 +248,6 @@
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
 }
-
 .btn-aprovar:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-rejeitar {
@@ -248,8 +257,8 @@
   gap: 0.35rem;
   padding: 0.7rem 1.1rem;
   background: transparent;
-  color: #dc2626;
-  border: 1.5px solid #dc2626;
+  color: var(--status-danger-text);
+  border: 1.5px solid var(--status-danger-text);
   border-radius: 100px;
   font-family: var(--fontBody);
   font-size: 0.9rem;
@@ -258,7 +267,7 @@
   transition: all 0.2s ease;
 }
 
-.btn-rejeitar:hover:not(:disabled) { background: #fee2e2; }
+.btn-rejeitar:hover:not(:disabled) { background: var(--status-danger-bg); }
 .btn-rejeitar:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-ver-carteirinha {
@@ -397,7 +406,6 @@
   border: 1px dashed var(--border);
 }
 
-/* Responsivo */
 @media (max-width: 600px) {
   .admin-prof-grid { grid-template-columns: 1fr; }
   .admin-prof-actions { flex-direction: column; }

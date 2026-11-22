@@ -124,6 +124,17 @@ export function Perfil() {
           setOriginalForm(formInicial);
           localStorage.removeItem('mindu_perfil_incompleto');
         }
+        else if (u.tipo === 'ADMIN') {
+          const me = await api('/v1/auth/me');
+          const formInicial = {
+            ...INITIAL,
+            nome: me.nome || u.nome || 'Administrador',
+            email: me.email || '',
+          };
+          setForm(formInicial);
+          setOriginalForm(formInicial);
+          localStorage.removeItem('mindu_perfil_incompleto');
+        }
       } catch (err) {
         console.error('Erro ao buscar perfil', err);
       } finally {
@@ -263,13 +274,14 @@ export function Perfil() {
           },
         });
       }
+      else if (usuario.tipo === 'ADMIN') {
+        // Admin só pode trocar senha.
+      }
 
       const completo = verificarCompleto(usuario.tipo, form);
       if (completo) {
         localStorage.removeItem('mindu_perfil_incompleto');
       }
-
-      // Reseta arquivos pendentes (já foram enviados)
       setFotoFile(null);
       setBannerFile(null);
       setOriginalForm(form);
@@ -408,6 +420,7 @@ export function Perfil() {
           )}
           {usuario.tipo === 'EMPRESA' && <PerfilEmpresa form={form} onChange={handleChange} isEditing={isEditing} />}
           {usuario.tipo === 'BENEFICIARIO' && <PerfilCliente form={form} onChange={handleChange} isEditing={isEditing} />}
+          {usuario.tipo === 'ADMIN' && <PerfilAdmin form={form} />}
 
           <Secao icon="lock" iconColor="icon-amarelo" titulo="Segurança" subtitulo={isEditing ? 'Alterar senha (opcional)' : 'Suas credenciais estão protegidas'}>
             <Campo label="Senha atual" name="senhaAtual" type="password" value={form.senhaAtual} onChange={handleChange} readOnly={!isEditing} />
@@ -604,6 +617,24 @@ function PerfilCliente({ form, onChange, isEditing }) {
         <Campo label="UF" name="estado" value={form.estado} onChange={onChange} readOnly={!isEditing} />
       </Secao>
     </>
+  );
+}
+
+function PerfilAdmin({ form }) {
+  return (
+    <Secao icon="shield_person" iconColor="icon-roxo" titulo="Dados do Administrador">
+      <Campo label="Nome" name="nome" value={form.nome} readOnly />
+      <Campo label="E-mail" name="email" type="email" value={form.email} readOnly />
+      <div className="perfil-field full">
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-s)', margin: 0, padding: '0.5rem 0' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: '16px', verticalAlign: 'middle', marginRight: '4px' }}>
+            lock
+          </span>
+          Dados de administrador são gerenciados diretamente pelo suporte MindU.
+          Você pode alterar sua senha na seção Segurança abaixo.
+        </p>
+      </div>
+    </Secao>
   );
 }
 

@@ -60,6 +60,24 @@
   --glass-text-soft: rgba(255, 255, 255, 0.75);
   --glass-text-mute: rgba(255, 255, 255, 0.55);
 
+
+  /* Status semânticos */
+  --status-success-bg: #d1fae5;
+  --status-success-text: #065f46;
+  --status-success-border: #6ee7b7;
+
+  --status-warn-bg: #fef3c7;
+  --status-warn-text: #92400e;
+  --status-warn-border: #fcd34d;
+
+  --status-danger-bg: #fee2e2;
+  --status-danger-text: #991b1b;
+  --status-danger-border: #fca5a5;
+
+  --status-info-bg: #dbeafe;
+  --status-info-text: #1e40af;
+  --status-info-border: #93c5fd;
+
   font: 18px/145% var(--fontBody);
   letter-spacing: 0.18px;
   color-scheme: light dark;
@@ -90,6 +108,23 @@
   --bg-dark-grad: #15171a;
   --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+
+
+  --status-success-bg: rgba(74, 222, 128, 0.15);
+  --status-success-text: #4ade80;
+  --status-success-border: rgba(74, 222, 128, 0.4);
+
+  --status-warn-bg: rgba(251, 191, 36, 0.15);
+  --status-warn-text: #fbbf24;
+  --status-warn-border: rgba(251, 191, 36, 0.4);
+
+  --status-danger-bg: rgba(248, 113, 113, 0.15);
+  --status-danger-text: #f87171;
+  --status-danger-border: rgba(248, 113, 113, 0.4);
+
+  --status-info-bg: rgba(96, 165, 250, 0.15);
+  --status-info-text: #60a5fa;
+  --status-info-border: rgba(96, 165, 250, 0.4);
 }
 
 /* ===== TIPOGRAFIA ===== */
@@ -127,6 +162,39 @@ p { margin: 0; }
 .material-symbols-outlined {
   font-size: 28px; 
   font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ===== LOADING GLOBAL ===== */
+@keyframes girar {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.girando {
+  animation: girar 1s linear infinite;
+  display: inline-block;
+}
+
+/* ===== MODAL ===== */
+@keyframes modalIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.modal-top {
+  z-index: 9500;
 }
 
 /* ===== COMPONENTES GLASS ===== */
@@ -278,6 +346,115 @@ p { margin: 0; }
   border-color: var(--primary);
 }
 
+/* ===== BOTÕES DE STATUS ===== */
+.btn-status-success,
+.btn-status-danger,
+.btn-status-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 100px;
+  font-family: var(--fontBody);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-status-success:disabled,
+.btn-status-danger:disabled,
+.btn-status-info:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-status-success {
+  background: transparent;
+  color: var(--status-success-text);
+  border: 1.5px solid var(--status-success-text);
+}
+.btn-status-success:hover:not(:disabled) {
+  background: var(--status-success-bg);
+}
+
+.btn-status-success-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 100px;
+  font-family: var(--fontBody);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+.btn-status-success-solid:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+.btn-status-success-solid:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-status-danger {
+  background: transparent;
+  color: var(--status-danger-text);
+  border: 1.5px solid var(--status-danger-text);
+}
+.btn-status-danger:hover:not(:disabled) {
+  background: var(--status-danger-bg);
+}
+
+.btn-status-info {
+  background: transparent;
+  color: var(--status-info-text);
+  border: 1.5px solid var(--status-info-text);
+}
+.btn-status-info:hover:not(:disabled) {
+  background: var(--status-info-bg);
+}
+
+
+/* ===== BADGES DE STATUS ===== */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 100px;
+  font-weight: 600;
+}
+
+.badge-status-success {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+.badge-status-warn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+.badge-status-danger {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+.badge-status-info {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+.badge-status-neutral {
+  background: var(--bg);
+  color: var(--text-s);
+  border: 1px solid var(--border);
+}
 
 
 /* ===== Avatar de Iniciais ===== */

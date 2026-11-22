@@ -6,7 +6,7 @@
 }
 
 .admin-cli-header { margin-bottom: 2rem; }
-.admin-cli-header h1 { font-size: 2rem; color: var(--primary); margin: 0 0 0.4rem; }
+.admin-cli-header h1 { font-size: 2rem; color: var(--primary); margin: 0 0 0.4rem; line-height: normal; }
 .admin-cli-header p { color: var(--text-s); font-size: 1rem; }
 
 /* Abas */
@@ -71,8 +71,8 @@
   height: 22px;
   padding: 0 6px;
   border-radius: 100px;
-  background: #fbbf24;
-  color: #78350f;
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
   font-size: 0.72rem;
   font-weight: 700;
   animation: pulse 2s ease-in-out infinite;
@@ -187,7 +187,8 @@
 }
 
 .admin-cli-avatar.icon-only {
-  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
 }
 
 .admin-cli-avatar .material-symbols-outlined { font-size: 28px; }
@@ -224,13 +225,38 @@
   font-weight: 600;
 }
 
-.admin-cli-badge.status-aguardando { background: #fef3c7; color: #92400e; }
-.admin-cli-badge.status-aprovado { background: #d1fae5; color: #065f46; }
-.admin-cli-badge.status-rejeitado { background: #fee2e2; color: #991b1b; }
-.admin-cli-badge.status-pendente { background: #fef3c7; color: #92400e; }
-.admin-cli-badge.status-analise { background: #dbeafe; color: #1e40af; }
-.admin-cli-badge.status-concluida { background: #d1fae5; color: #065f46; }
-.admin-cli-badge.status-recusada { background: #fee2e2; color: #991b1b; }
+.admin-cli-badge.status-aguardando {
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+.admin-cli-badge.status-aprovado {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+.admin-cli-badge.status-rejeitado {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+.admin-cli-badge.status-pendente {
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+.admin-cli-badge.status-analise {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+.admin-cli-badge.status-concluida {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+.admin-cli-badge.status-recusada {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+.admin-cli-badge.status-inativo {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
 
 .admin-cli-badge.empresa {
   background: var(--bg);
@@ -277,12 +303,12 @@
   gap: 0.5rem;
   padding: 0.6rem 0.8rem;
   margin-top: 0.8rem;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
   border-radius: 8px;
   font-size: 0.82rem;
   font-weight: 500;
-  border: 1px solid #fcd34d;
+  border: 1px solid var(--status-warn-border);
 }
 
 /* Ações */
@@ -297,10 +323,11 @@
 
 .admin-cli-actions button { flex: 1; min-width: 100px; }
 
-.btn-desativar,
 .btn-analisar,
 .btn-concluir,
-.btn-recusar {
+.btn-recusar,
+.btn-pausar-cli,
+.btn-reativar-cli {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -314,20 +341,12 @@
   transition: all 0.2s ease;
 }
 
-.btn-desativar {
-  background: transparent;
-  color: #dc2626;
-  border: 1.5px solid #dc2626;
-}
-.btn-desativar:hover:not(:disabled) { background: #fee2e2; }
-.btn-desativar:disabled { opacity: 0.6; cursor: not-allowed; }
-
 .btn-analisar {
   background: transparent;
-  color: #2563eb;
-  border: 1.5px solid #2563eb;
+  color: var(--status-info-text);
+  border: 1.5px solid var(--status-info-text);
 }
-.btn-analisar:hover:not(:disabled) { background: #dbeafe; }
+.btn-analisar:hover:not(:disabled) { background: var(--status-info-bg); }
 
 .btn-concluir {
   background: linear-gradient(135deg, #10b981, #059669);
@@ -350,6 +369,24 @@
   border-color: var(--text-s);
   color: var(--text);
 }
+
+.btn-pausar-cli {
+  background: transparent;
+  color: var(--status-danger-text);
+  border: 1.5px solid var(--status-danger-text);
+  flex: 1;
+}
+.btn-pausar-cli:hover:not(:disabled) { background: var(--status-danger-bg); }
+.btn-pausar-cli:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-reativar-cli {
+  background: transparent;
+  color: var(--status-success-text);
+  border: 1.5px solid var(--status-success-text);
+  flex: 1;
+}
+.btn-reativar-cli:hover:not(:disabled) { background: var(--status-success-bg); }
+.btn-reativar-cli:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .admin-cli-finalizado {
   font-size: 0.85rem;
@@ -426,6 +463,58 @@
 
 .admin-cli-modal-actions { display: flex; gap: 0.75rem; }
 .admin-cli-modal-actions button { flex: 1; }
+
+/* Bloco de escopo */
+.admin-cli-escopo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-cli-escopo-item {
+  display: flex;
+  gap: 0.8rem;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  align-items: flex-start;
+}
+
+.admin-cli-escopo-item .material-symbols-outlined {
+  font-size: 22px;
+  flex-shrink: 0;
+  color: var(--text-m);
+}
+
+.admin-cli-escopo-item strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+}
+
+.admin-cli-escopo-item p {
+  font-size: 0.82rem;
+  color: var(--text-s);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.admin-cli-escopo-item.escopo-block .material-symbols-outlined {
+  color: var(--status-danger-text);
+}
+
+@media (max-width: 700px) {
+  .admin-cli-escopo { grid-template-columns: 1fr; }
+}
+
+/* Card inativo */
+.admin-cli-card-inativo {
+  opacity: 0.7;
+  border: 1.5px dashed var(--border);
+}
 
 @media (max-width: 600px) {
   .admin-cli-grid { grid-template-columns: 1fr; }

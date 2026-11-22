@@ -15,8 +15,11 @@ import { Historico } from './page/historico';
 import { DashboardEmpresa } from './page/dashboardEmpresa';
 import { Colaboradores } from './page/colaboradores';
 import { Matriculas } from './page/matriculas';
+
 import { AdminProfissionais } from './page/adminProfissionais';
 import { AdminClientes } from './page/adminClientes';
+import { AdminEmpresas } from './page/adminEmpresas';
+import { AdminDashboard } from './page/adminDashboard';
 
 import { RecuperarSenha } from './page/recuperarSenha';
 import { RedefinirSenha } from './page/redefinirSenha';
@@ -25,6 +28,7 @@ import { RedefinirSenha } from './page/redefinirSenha';
 import { Header } from './header';
 import { Footer } from './components/footer';
 import { Sidebar } from './components/sidebar';
+import { MilaWidget } from './components/MilaWidget';
 
 
 import { RotaProtegida } from './components/rotasProtegidas';
@@ -147,7 +151,7 @@ function App() {
           path="/admin/empresas"
           element={
             <RotaProtegida tipos={['ADMIN']}>
-              <Placeholder titulo="Empresas (Admin)" />
+              <AdminEmpresas titulo="Empresas (Admin)" />
             </RotaProtegida>
           }
         />
@@ -171,13 +175,14 @@ function App() {
           path="/admin/dashboard"
           element={
             <RotaProtegida tipos={['ADMIN']}>
-              <Placeholder titulo="Dashboard (Admin)" />
+              <AdminDashboard titulo="Dashboard (Admin)" />
             </RotaProtegida>
           }
         />
       </Routes>
 
       {!ROTAS_SEM_FOOTER.includes(location.pathname) && <Footer />}
+      <MilaWidget key={usuario?.id || 'anon'} />
     </>
   );
 }

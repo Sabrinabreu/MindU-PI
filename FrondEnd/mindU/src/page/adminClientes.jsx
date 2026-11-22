@@ -3,9 +3,9 @@ import { api, getIniciais } from '../api';
 import '../css/adminClientes.css';
 
 const STATUS_CLIENTE = {
-  AGUARDANDO_APROVACAO: { label: 'Aguardando aprovação', classe: 'aguardando' },
+  AGUARDANDO_APROVACAO: { label: 'Aguardando RH', classe: 'aguardando' },
   APROVADO: { label: 'Aprovado', classe: 'aprovado' },
-  REJEITADO: { label: 'Rejeitado', classe: 'rejeitado' },
+  REJEITADO: { label: 'Rejeitado pelo RH', classe: 'rejeitado' },
 };
 
 const STATUS_EXCLUSAO = {
@@ -24,7 +24,6 @@ const TIPO_CONTA_LABEL = {
 export function AdminClientes() {
   const [abaAtiva, setAbaAtiva] = useState('BENEFICIARIOS');
 
-  // Beneficiários
   const [clientes, setClientes] = useState([]);
   const [empresas, setEmpresas] = useState({});
   const [filtroStatusCliente, setFiltroStatusCliente] = useState('TODOS');
@@ -32,7 +31,6 @@ export function AdminClientes() {
   const [processando, setProcessando] = useState(null);
   const [confirmacao, setConfirmacao] = useState(null);
 
-  // Exclusões
   const [solicitacoes, setSolicitacoes] = useState([]);
   const [filtroStatusExclusao, setFiltroStatusExclusao] = useState('PENDENTE');
   const [loadingExclusoes, setLoadingExclusoes] = useState(true);
@@ -77,8 +75,20 @@ export function AdminClientes() {
     setProcessando(confirmacao.id);
     try {
       await api(`/v1/admin/clientes/${confirmacao.id}`, { method: 'DELETE' });
-      setClientes((prev) => prev.filter((c) => c.id !== confirmacao.id));
+      await carregarClientes();
       setConfirmacao(null);
+    } catch (err) {
+      alert('Erro: ' + err.message);
+    } finally {
+      setProcessando(null);
+    }
+  };
+
+  const reativarCliente = async (cliente) => {
+    setProcessando(cliente.id);
+    try {
+      await api(`/v1/admin/clientes/${cliente.id}/reativacao`, { method: 'PATCH' });
+      await carregarClientes();
     } catch (err) {
       alert('Erro: ' + err.message);
     } finally {
@@ -127,8 +137,32 @@ export function AdminClientes() {
   return (
     <div className="admin-cli-page">
       <div className="admin-cli-header">
-        <h1>Beneficiários & Exclusões</h1>
-        <p>Gerencie os colaboradores vinculados e as solicitações de exclusão de conta.</p>
+        <h1>Gestão de contas</h1>
+        <p>
+          Pausar ou reativar o acesso de usuários em casos específicos (afastamento,
+          desligamento, denúncia). A aprovação de beneficiário é feita pelo RH da empresa.
+        </p>
+      </div>
+
+      <div className="admin-cli-escopo">
+        <div className="admin-cli-escopo-item">
+          <span className="material-symbols-outlined">info</span>
+          <div>
+            <strong>O que você pode fazer aqui</strong>
+            <p>
+              Pausar o acesso de um beneficiário ou processar solicitações de exclusão de conta. As ações são reversíveis.
+            </p>
+          </div>
+        </div>
+        <div className="admin-cli-escopo-item escopo-block">
+          <span className="material-symbols-outlined">block</span>
+          <div>
+            <strong>O que você não pode fazer aqui</strong>
+            <p>
+              Aprovar beneficiário (é decisão do RH), ver dados clínicos ou editar informações pessoais.
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="admin-cli-tabs">
@@ -145,7 +179,7 @@ export function AdminClientes() {
           onClick={() => setAbaAtiva('EXCLUSOES')}
         >
           <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>delete_sweep</span>
-          Solicitações de Exclusão
+          Solicitações de exclusão
           {countsExclusao.PENDENTE > 0 && (
             <span className="admin-cli-tab-badge">{countsExclusao.PENDENTE}</span>
           )}
@@ -182,49 +216,68 @@ export function AdminClientes() {
                   <p>Nenhum beneficiário encontrado.</p>
                 </div>
               ) : (
-                clientesFiltrados.map((cliente) => (
-                  <div key={cliente.id} className="admin-cli-card">
-                    <div className="admin-cli-card-top">
-                      <div className="admin-cli-avatar">{getIniciais(cliente.nome)}</div>
-                      <div className="admin-cli-info">
-                        <h3>{cliente.nome}</h3>
-                        <div className="admin-cli-email">{cliente.email}</div>
-                        <div className="admin-cli-meta">
-                          <span className={`admin-cli-badge status-${STATUS_CLIENTE[cliente.status]?.classe}`}>
-                            {STATUS_CLIENTE[cliente.status]?.label || cliente.status}
-                          </span>
-                          {cliente.empresaId && (
-                            <span className="admin-cli-badge empresa">
-                              {empresas[cliente.empresaId] || 'Empresa'}
+                clientesFiltrados.map((cliente) => {
+                  const inativo = !cliente.ativo;
+                  return (
+                    <div
+                      key={cliente.id}
+                      className={`admin-cli-card ${inativo ? 'admin-cli-card-inativo' : ''}`}
+                    >
+                      <div className="admin-cli-card-top">
+                        <div className="admin-cli-avatar">{getIniciais(cliente.nome)}</div>
+                        <div className="admin-cli-info">
+                          <h3>{cliente.nome}</h3>
+                          <div className="admin-cli-email">{cliente.email}</div>
+                          <div className="admin-cli-meta">
+                            <span className={`admin-cli-badge status-${STATUS_CLIENTE[cliente.status]?.classe}`}>
+                              {STATUS_CLIENTE[cliente.status]?.label || cliente.status}
                             </span>
-                          )}
+                            {inativo && (
+                              <span className="admin-cli-badge status-inativo">Acesso pausado</span>
+                            )}
+                            {cliente.empresaId && (
+                              <span className="admin-cli-badge empresa">
+                                {empresas[cliente.empresaId] || 'Empresa'}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {cliente.telefone && (
-                      <div className="admin-cli-info-linha">
-                        <span className="material-symbols-outlined">call</span>
-                        {cliente.telefone}
+                      {cliente.telefone && (
+                        <div className="admin-cli-info-linha">
+                          <span className="material-symbols-outlined">call</span>
+                          {cliente.telefone}
+                        </div>
+                      )}
+
+                      <div className="admin-cli-dado-protegido">
+                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>lock</span>
+                        Dados clínicos protegidos (LGPD) são acessíveis apenas pelo próprio usuário
                       </div>
-                    )}
 
-                    <div className="admin-cli-dado-protegido">
-                      <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>lock</span>
-                      Dados clínicos protegidos (LGPD)
+                      <div className="admin-cli-actions">
+                        {inativo ? (
+                          <button
+                            className="btn-reativar-cli"
+                            onClick={() => reativarCliente(cliente)}
+                            disabled={processando === cliente.id}
+                          >
+                            {processando === cliente.id ? 'Reativando...' : 'Reativar acesso'}
+                          </button>
+                        ) : (
+                          <button
+                            className="btn-pausar-cli"
+                            onClick={() => setConfirmacao(cliente)}
+                            disabled={processando === cliente.id}
+                          >
+                            Pausar acesso
+                          </button>
+                        )}
+                      </div>
                     </div>
-
-                    <div className="admin-cli-actions">
-                      <button
-                        className="btn-desativar"
-                        onClick={() => setConfirmacao(cliente)}
-                        disabled={processando === cliente.id}
-                      >
-                        {processando === cliente.id ? 'Processando...' : 'Desativar conta'}
-                      </button>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -289,7 +342,7 @@ export function AdminClientes() {
                     {sol.status === 'PENDENTE' && (
                       <div className="admin-cli-aviso">
                         <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>warning</span>
-                        O usuário já está com o acesso bloqueado desde a solicitação.
+                        Acesso já bloqueado desde a solicitação.
                       </div>
                     )}
 
@@ -301,7 +354,7 @@ export function AdminClientes() {
                             onClick={() => atualizarSolicitacao(sol, 'EM_ANALISE')}
                             disabled={processando === sol.id}
                           >
-                            Marcar em análise
+                            Em análise
                           </button>
                           <button
                             className="btn-concluir"
@@ -333,15 +386,13 @@ export function AdminClientes() {
                             onClick={() => atualizarSolicitacao(sol, 'RECUSADA')}
                             disabled={processando === sol.id}
                           >
-                            Recusar (reativar conta)
+                            Recusar (reativar)
                           </button>
                         </>
                       )}
                       {(sol.status === 'CONCLUIDA' || sol.status === 'RECUSADA') && (
                         <span className="admin-cli-finalizado">
-                          {sol.status === 'CONCLUIDA'
-                            ? 'Exclusão concluída'
-                            : 'Solicitação recusada — conta reativada'}
+                          {sol.status === 'CONCLUIDA' ? 'Exclusão concluída' : 'Recusada — conta reativada'}
                         </span>
                       )}
                     </div>
@@ -359,10 +410,11 @@ export function AdminClientes() {
           onClick={() => !processando && setConfirmacao(null)}
         >
           <div className="admin-cli-modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Desativar conta?</h3>
+            <h3>Pausar acesso?</h3>
             <p>
-              Você está desativando a conta de <strong>{confirmacao.nome}</strong>. O usuário
-              perderá acesso imediatamente (soft delete — os dados permanecem no banco).
+              Você está pausando o acesso de <strong>{confirmacao.nome}</strong>. O usuário não
+              conseguirá entrar na plataforma enquanto o acesso estiver pausado. Você pode reativar
+              a qualquer momento.
             </p>
             <div className="admin-cli-modal-actions">
               <button
@@ -373,11 +425,11 @@ export function AdminClientes() {
                 Cancelar
               </button>
               <button
-                className="btn-desativar"
+                className="btn-pausar-cli"
                 onClick={desativarCliente}
                 disabled={!!processando}
               >
-                {processando ? 'Processando...' : 'Sim, desativar'}
+                {processando ? 'Processando...' : 'Sim, pausar acesso'}
               </button>
             </div>
           </div>
