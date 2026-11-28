@@ -140,7 +140,7 @@ export function Matriculas() {
                   </span>
                 </td>
                 <td>
-                  {mat.utilizada ? (mat.clienteNome || 'Carregando...') : '-'}
+                  {mat.utilizada ? (mat.beneficiarioNome || '—') : '-'}
                 </td>
                 <td>
                   {!mat.utilizada && (

@@ -106,7 +106,27 @@ export function AgendarConsulta() {
     }
   };
 
-  if (!profissional) return <div>Profissional não encontrado.</div>;
+  if (!profissional) {
+    return (
+      <div className="agendar-page" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+        <div className="glass-card" style={{ padding: '2.5rem', textAlign: 'center', maxWidth: '500px' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: '64px', color: 'var(--text-m)' }}>
+            person_off
+          </span>
+          <h2 style={{ marginTop: '1rem' }}>Profissional não selecionado</h2>
+          <p style={{ color: 'var(--text-s)', marginBottom: '1.5rem' }}>
+            Você precisa escolher um profissional antes de agendar uma consulta.
+          </p>
+          <button className="btn-primary" onClick={() => navigate('/profissionais')}>
+            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+              search
+            </span>
+            Buscar profissionais
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="agendar-page">

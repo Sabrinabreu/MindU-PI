@@ -1,11 +1,6 @@
 .section-Benef {
-  --benef-grad: #dce1f8;
-  --benef-grad-h: #d7ddfa;
-}
-
-:root[data-theme="dark"] .section-Benef {
-  --benef-grad: #1c2131;
-  --benef-grad-h: #131725;
+  padding: 5rem 1.5rem;
+  background: var(--bg);
 }
 
 .cardBenef-container {
@@ -14,49 +9,104 @@
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .cardBenef-card {
   padding: 2rem 1.5rem;
-  border: none;
-  transition: 0.2s ease-in-out;
-  background: linear-gradient(to bottom, transparent, var(--benef-grad));
-  box-shadow: var(--shadow-md);
-}
-.cardBenef-card:hover {
-  background: linear-gradient(to bottom, transparent, var(--benef-grad-h));
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-5px);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
 }
 
-.cardBenef-icon { 
-  width: 56px; 
-  height: 56px; 
-  color: var(--primary); 
-  font-size: 3rem; 
+.cardBenef-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--gradient-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
 }
-.cardBenef-card h3 { 
-  font-family: var(--fontHeading); 
-  color: var(--primary); 
-  margin-bottom: 0.6rem; 
+
+.cardBenef-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: transparent;
 }
-.cardBenef-card p { 
-  color: var(--text-s); 
+
+.cardBenef-card:hover::before {
+  transform: scaleX(1);
+}
+
+.cardBenef-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+}
+
+.cardBenef-icon.icon-roxo {
+  background: rgba(108, 92, 231, 0.15);
+  color: #6c5ce7;
+}
+
+.cardBenef-icon.icon-verde {
+  background: rgba(34, 197, 94, 0.15);
+  color: #16a34a;
+}
+
+.cardBenef-icon.icon-azul {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+
+.cardBenef-icon.icon-laranja {
+  background: rgba(249, 115, 22, 0.15);
+  color: #ea580c;
+}
+
+.cardBenef-icon .material-symbols-outlined {
+  font-size: 28px;
+}
+
+.cardBenef-card h3 {
+  font-family: var(--fontBody);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+  margin: 0 0 0.6rem;
+}
+
+.cardBenef-card p {
+  font-size: 0.9rem;
+  color: var(--text-s);
+  line-height: 1.55;
+  margin: 0;
 }
 
 @media (max-width: 1024px) {
-  .cardBenef-container { 
-    grid-template-columns: repeat(2, 1fr); 
+  .cardBenef-container {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 600px) {
-  .cardBenef-container { 
-    grid-template-columns: 1fr; 
-    gap: 2rem; 
+  .section-Benef {
+    padding: 3rem 1rem;
   }
-  .cardBenef-card { 
-    padding: 1.5rem; 
+
+  .cardBenef-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }

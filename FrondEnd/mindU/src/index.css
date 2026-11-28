@@ -493,3 +493,7 @@ p { margin: 0; }
   height: 40px;
   font-size: 0.9rem;
 }
+
+section[id] {
+  scroll-margin-top: 90px;
+}

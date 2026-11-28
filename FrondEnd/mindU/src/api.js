@@ -49,6 +49,11 @@ export async function api(path, { method = "GET", body, isFormData = false } = {
     });
 
     if (!res.ok) {
+      if (res.status === 401 && token) {
+        limparSessao();
+        window.dispatchEvent(new CustomEvent('sessao-expirada'));
+      }
+
       const erro = await res.json().catch(() => ({}));
       throw new Error(erro.erro || erro.message || `Erro ${res.status}`);
     }

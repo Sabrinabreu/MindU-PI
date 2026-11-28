@@ -3,7 +3,6 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import '../css/recuperarSenha.css';
 
-// rota real aqui!!
 const ENDPOINT_REDEFINIR = '/v1/auth/redefinir-senha';
 
 export function RedefinirSenha() {
@@ -41,15 +40,11 @@ export function RedefinirSenha() {
       setSucesso(true);
       setTimeout(() => navigate('/login'), 4000);
     } catch (err) {
-      const endpointInexistente =
-        err.message.includes('404') ||
-        err.message.includes('Failed') ||
-        err.message.includes('Erro 4');
-
+      // 404 ou 400 = token inválido/expirado
       setErro(
-        endpointInexistente
-          ? 'A redefinição de senha ainda não está disponível no servidor. Tente novamente mais tarde.'
-          : err.message
+        err.message.includes('404') || err.message.includes('400')
+          ? 'Este link expirou ou é inválido. Solicite uma nova recuperação.'
+          : 'Ocorreu um erro ao redefinir a senha. Tente novamente.'
       );
     } finally {
       setLoading(false);
@@ -67,7 +62,7 @@ export function RedefinirSenha() {
             </div>
             <h2>Link inválido</h2>
             <p className="form-subtitle">
-              Este link de recuperação está incompleto ou expirou. Solicite um novo.
+              Este link está incompleto. Solicite uma nova recuperação.
             </p>
             <Link to="/recuperar-senha" className="btn-gradient full" style={{ textDecoration: 'none' }}>
               Solicitar novo link

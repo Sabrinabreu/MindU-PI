@@ -3,24 +3,29 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import '../css/recuperarSenha.css';
 
-// rota real aqui!!
-const ENDPOINT_SOLICITAR = '/v1/auth/recuperar-senha';
+const ENDPOINT_SOLICITAR = '/v1/auth/esqueci-senha';
 
 export function RecuperarSenha() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [enviado, setEnviado] = useState(false);
-  const [erro, setErro] = useState('');
+  const [mensagem, setMensagem] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErro('');
     setLoading(true);
 
     try {
-      await api(ENDPOINT_SOLICITAR, { method: 'POST', body: { email } });
+      const resposta = await api(ENDPOINT_SOLICITAR, {
+        method: 'POST',
+        body: { email },
+      });
+      setMensagem(resposta.mensagem);
     } catch (err) {
-      console.warn('[dev] endpoint de recuperação:', err.message);
+      // Se der erro de rede
+      setMensagem(
+        'Não foi possível processar sua solicitação agora. Tente novamente em instantes.'
+      );
     } finally {
       setLoading(false);
       setEnviado(true);
@@ -63,8 +68,6 @@ export function RecuperarSenha() {
                   />
                 </div>
 
-                {erro && <p className="form-erro">{erro}</p>}
-
                 <button type="submit" className="btn-gradient full" disabled={loading}>
                   {loading ? 'Enviando...' : 'Enviar link de recuperação'}
                 </button>
@@ -82,14 +85,14 @@ export function RecuperarSenha() {
 
               <h2>Verifique seu e-mail</h2>
               <p className="form-subtitle">
-                Se <strong>{email}</strong> estiver cadastrado em nossa plataforma,
-                você receberá um e-mail com instruções para redefinir sua senha.
+                {mensagem ||
+                  'Se o e-mail estiver cadastrado, você receberá um link em instantes.'}
               </p>
 
               <div className="recover-info-box">
                 <span className="material-symbols-outlined">info</span>
                 <p>
-                  Não recebeu? Verifique sua caixa de spam ou tente novamente em alguns minutos.
+                  Não recebeu? Verifique a caixa de spam ou tente novamente em alguns minutos.
                 </p>
               </div>
 
@@ -100,7 +103,11 @@ export function RecuperarSenha() {
               <button
                 type="button"
                 className="recover-tentar-novamente"
-                onClick={() => { setEnviado(false); setErro(''); }}
+                onClick={() => {
+                  setEnviado(false);
+                  setEmail('');
+                  setMensagem('');
+                }}
               >
                 Tentar com outro e-mail
               </button>

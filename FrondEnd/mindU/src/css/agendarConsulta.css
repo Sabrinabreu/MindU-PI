@@ -236,7 +236,7 @@
 }
 
 .text-success {
-  color: #22c55e;
+  color: var(--status-success-text);
 }
 
 /* ajuste de largura */

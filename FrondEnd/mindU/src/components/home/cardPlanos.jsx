@@ -3,55 +3,56 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api';
 import '../../css/cardPlanos.css';
 
-// DICIONÁRIO (Preços e Features ficam no front)
+// Dicionário de marketing — descrição, features extras e identidade visual.
+// preço e vagas vêm do backend (/v1/planos).
 const DADOS_MARKETING = {
   'Plano Start': {
-    price: 'R$ 19',
-    period: '/colaborador /mês',
+    tagline: 'Pra começar com pé direito',
     description: 'Ideal para pequenas empresas que querem iniciar o cuidado com a saúde mental do time.',
     features: [
-      'Até 30 colaboradores',
       'Sessões de terapia online quinzenais',
       'Relatórios analíticos de bem-estar para o RH',
-      'Workshops trimestrais de gestão de estresse'
+      'Workshops trimestrais de gestão de estresse',
     ],
     isPopular: false,
     buttonText: 'Assinar Start',
   },
   'Plano Essencial': {
-    price: 'R$ 29',
-    period: '/colaborador /mês',
+    tagline: 'O mais escolhido',
     description: 'A escolha mais completa para promover o bem-estar contínuo e retenção de talentos.',
     features: [
-      'Até 100 colaboradores',
-      'Tudo do plano Start',
       'Sessões de terapia presenciais ou online (semanais)',
-      'Acesso a Inteligência Artificial especializada',
-      'Atendimento psicológico emergencial'
+      'Acesso à Mila — IA especializada',
+      'Atendimento psicológico emergencial',
     ],
     isPopular: true,
     buttonText: 'Assinar Essencial',
   },
   'Plano Corporativo': {
-    price: 'Sob Consulta',
-    period: '',
-    description: 'Solução personalizada sob medida para médias e grandes corporações.',
+    tagline: 'Sob medida pra você',
+    description: 'Solução personalizada para médias e grandes corporações.',
     features: [
-      'Acima de 100 colaboradores (Usuários Ilimitados)',
-      'Tudo do plano Essencial',
       'Workshops mensais e palestras com especialistas',
-      'Atendimento dedicado 24/7'
+      'Atendimento dedicado 24/7',
+      'Consultoria organizacional contínua',
     ],
     isPopular: false,
-    buttonText: 'Solicitar Proposta',
+    buttonText: 'Solicitar proposta',
   },
 };
 
 const PLANOS_FALLBACK = [
-  { id: '1', nome: 'Plano Start' },
-  { id: '2', nome: 'Plano Essencial' },
-  { id: '3', nome: 'Plano Corporativo' },
+  { id: '1', nome: 'Plano Start', vagasTotais: 30, precoMensalPorColaborador: 129 },
+  { id: '2', nome: 'Plano Essencial', vagasTotais: 100, precoMensalPorColaborador: 109 },
+  { id: '3', nome: 'Plano Corporativo', vagasTotais: 500, precoMensalPorColaborador: 89 },
 ];
+
+function formatarPreco(valor) {
+  if (valor == null || valor === 0) return 'Sob consulta';
+  const numero = Number(valor);
+  if (Number.isInteger(numero)) return `R$ ${numero}`;
+  return `R$ ${numero.toFixed(2).replace('.', ',')}`;
+}
 
 export function SessaoPlanos() {
   const [planos, setPlanos] = useState([]);
@@ -60,21 +61,21 @@ export function SessaoPlanos() {
   useEffect(() => {
     api('/v1/planos')
       .then((res) => {
-        // Se o backend retornar vazio, usa o fallback
         setPlanos(res && res.length > 0 ? res : PLANOS_FALLBACK);
       })
       .catch((err) => {
         console.error('Erro ao buscar planos da API:', err);
-        setPlanos(PLANOS_FALLBACK); // fallback em caso de erro
+        setPlanos(PLANOS_FALLBACK);
       })
       .finally(() => setLoading(false));
   }, []);
 
   return (
-    <section className="sectionIndex" id="planos">
+    <section className="sectionIndex planos-section" id="planos">
       <div className="sectionHeader">
-        <h2>Nossos Planos</h2>
-        <p>Escolha a opção ideal para impulsionar suas metas</p>
+        <span className="planos-badge">Planos e preços</span>
+        <h2>Escolha o plano ideal</h2>
+        <p>Sem taxa de adesão. Cancele quando quiser. Todos incluem suporte dedicado.</p>
       </div>
 
       <div className="plans-container">
@@ -84,37 +85,69 @@ export function SessaoPlanos() {
             <p>Buscando planos...</p>
           </div>
         ) : (
-          planos.map((planoBackend) => {
-            const dadosVisuais = DADOS_MARKETING[planoBackend.nome];
-
-            // Se o backend tiver um plano que não está no marketing, ignora (ou renderiza um básico)
-            if (!dadosVisuais) return null;
+          planos.map((plano) => {
+            const marketing = DADOS_MARKETING[plano.nome];
+            if (!marketing) return null;
+            const preco = plano.precoMensalPorColaborador;
+            const semPreco = preco == null || preco === 0;
+            const features = [
+              `Até ${plano.vagasTotais ?? '—'} colaboradores`,
+              ...(plano.consultasSemLimite ? ['Consultas sem limite de uso'] : []),
+              ...marketing.features,
+            ];
 
             return (
-              <div key={planoBackend.id} className={`plan-card ${dadosVisuais.isPopular ? 'popular' : ''}`}>
-                {dadosVisuais.isPopular && <span className="badge">Mais Popular</span>}
-                
-                <h3>{planoBackend.nome}</h3>
-                <div className="plan-price">
-                  <span className="price">{dadosVisuais.price}</span>
-                  <span className="period">{dadosVisuais.period}</span>
+              <div
+                key={plano.id}
+                className={`plan-card ${marketing.isPopular ? 'popular' : ''}`}
+              >
+                {marketing.isPopular && (
+                  <span className="plan-badge-popular">
+                    <span className="material-symbols-outlined">star</span>
+                    Mais popular
+                  </span>
+                )}
+
+                <div className="plan-header">
+                  <span className="plan-tagline">{marketing.tagline}</span>
+                  <h3>{plano.nome}</h3>
                 </div>
-                <p className="plan-description">{dadosVisuais.description}</p>
+
+                <div className="plan-price">
+                  <span className={`price ${semPreco ? 'price-consult' : ''}`}>
+                    {formatarPreco(preco)}
+                  </span>
+                  {!semPreco && <span className="period">/colaborador · mês</span>}
+                </div>
+
+                <p className="plan-description">{marketing.description}</p>
 
                 <ul className="plan-features">
-                  {dadosVisuais.features.map((feature, idx) => (
-                    <li key={idx}>✓ {feature}</li>
+                  {features.map((feature, idx) => (
+                    <li key={idx}>
+                      <span className="material-symbols-outlined check-icon">check_circle</span>
+                      {feature}
+                    </li>
                   ))}
                 </ul>
 
-                <Link to={`/cadastro`} className={'btn-plan'}>
-                  {dadosVisuais.buttonText}
+                <Link
+                  to="/cadastro"
+                  className={`btn-plan ${marketing.isPopular ? 'btn-plan-primary' : ''}`}
+                >
+                  {marketing.buttonText}
+                  <span className="material-symbols-outlined">arrow_forward</span>
                 </Link>
               </div>
             );
           })
         )}
       </div>
+
+      <p className="planos-footnote">
+        <span className="material-symbols-outlined">info</span>
+        Todos os planos incluem profissionais verificados (CRP/CRM) e conformidade com a LGPD.
+      </p>
     </section>
   );
 }

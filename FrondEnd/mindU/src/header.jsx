@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './css/header.css';
 import { getIniciais, getFotoUrl } from './api';
+import { NotificacoesBell } from './components/notificacoesBell';
 
 export function Header({ usuario, onToggleSidebar }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -36,6 +37,8 @@ export function Header({ usuario, onToggleSidebar }) {
         </nav>
 
         <div className="header-actions">
+          {usuario && <NotificacoesBell />}
+
           {usuario ? (
             <button
               type="button"

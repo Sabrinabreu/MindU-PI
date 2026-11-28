@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import './App.css';
+import { useScrollToHash } from './hooks/useScrollToHash';
 
 
 import { Home } from './page/home';
@@ -29,6 +30,8 @@ import { Header } from './header';
 import { Footer } from './components/footer';
 import { Sidebar } from './components/sidebar';
 import { MilaWidget } from './components/MilaWidget';
+import { NotFound } from './page/notFound';
+import { SessaoExpirada } from './components/sessaoExpirada';
 
 
 import { RotaProtegida } from './components/rotasProtegidas';
@@ -40,6 +43,7 @@ function App() {
   const location = useLocation();
   const usuario = useUsuario();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useScrollToHash();
 
   return (
     <>
@@ -179,10 +183,13 @@ function App() {
             </RotaProtegida>
           }
         />
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
       {!ROTAS_SEM_FOOTER.includes(location.pathname) && <Footer />}
       <MilaWidget key={usuario?.id || 'anon'} />
+      <SessaoExpirada />
     </>
   );
 }

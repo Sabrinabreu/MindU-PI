@@ -118,6 +118,17 @@
   font-weight: 500;
 }
 
+:root[data-theme="dark"] .filtro-chip:hover {
+  border-color: var(--status-info-text);
+  color: var(--status-info-text);
+}
+
+:root[data-theme="dark"] .filtro-chip.active {
+  background-color: var(--status-info-text);
+  border-color: var(--status-info-text);
+  color: var(--bg);
+}
+
 .btn-limpar-filtros {
   align-self: flex-start;
   background: transparent;

@@ -139,41 +139,214 @@
   gap: 1.2rem;
 }
 
+.contato-sedes-lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+}
+
 .contato-sede {
+  padding: 1.4rem 1.5rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: all 0.2s ease;
+}
+
+.contato-sede:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.contato-sede-header {
   display: flex;
   align-items: flex-start;
-  gap: 0.9rem;
-  padding: 1.2rem 1.4rem;
-  background-color: var(--code-bg);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
 }
 
-.contato-sede:hover {
-  border-color: var(--accent);
-  transform: translateY(-5px);
-}
-
-.contato-sede .material-symbols-outlined {
+.contato-sede-header .material-symbols-outlined {
   color: var(--accent);
   font-size: 22px;
-  margin-top: 2px;
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .contato-sede h4 {
-  font-size: 1rem;
+  font-size: 0.98rem;
   color: var(--primary);
-  margin: 0 0 0.2rem;
+  margin: 0 0 0.15rem;
+  font-family: var(--fontBody);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
-.contato-sede p {
-  font-size: 0.9rem;
-  color: var(--text-s);
-  margin: 0;
-  line-height: 1.4;
+.contato-sede-tag {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+  border-radius: 100px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
+
+.contato-sede-bairro {
+  font-size: 0.78rem;
+  color: var(--text-m);
+  margin: 0;
+}
+
+.contato-sede-endereco {
+  font-size: 0.88rem;
+  color: var(--text-s);
+  margin: 0 0 0.8rem;
+  line-height: 1.5;
+}
+
+.contato-sede-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.contato-sede-info span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-s);
+}
+
+.contato-sede-info .material-symbols-outlined { font-size: 16px; color: var(--text-m); }
+
+/* ===== FAQ ===== */
+.contato-faq {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.contato-faq-item {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.contato-faq-item.aberta { border-color: var(--accent); }
+
+.contato-faq-pergunta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--fontBody);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.contato-faq-pergunta:hover { background: var(--bg); }
+
+.contato-faq-pergunta .material-symbols-outlined {
+  font-size: 22px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.contato-faq-resposta {
+  padding: 0 1.3rem 1.2rem;
+  animation: faqOpen 0.2s ease;
+}
+
+.contato-faq-resposta p {
+  margin: 0;
+  color: var(--text-s);
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+
+@keyframes faqOpen {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== CTA FINAL ===== */
+.contato-cta-final {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, #1f1a3a 0%, #3D366D 100%);
+  border-radius: 24px;
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.contato-cta-final h2 {
+  color: #fff;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  margin: 0 0 0.75rem;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.contato-cta-final p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1rem;
+  margin: 0 0 1.75rem;
+}
+
+.contato-cta-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-cta-final-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.8rem;
+  background: #fff;
+  color: var(--primary);
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.btn-cta-final-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+.btn-cta-final-primary .material-symbols-outlined { font-size: 18px; }
+
+.btn-cta-final-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.9rem 1.6rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-cta-final-secondary:hover { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.5); }
 
 /* DARK MODE ESPECÍFICO DO MAPA */
 :root[data-theme="dark"] .contato-mapa .leaflet-tile {
@@ -186,14 +359,21 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .contato-sedes-lista {
-    grid-template-columns: 1fr;
+  .contato-sedes-lista { 
+    grid-template-columns: repeat(2, 1fr); 
   }
 
   .contato-banner h1 {
     font-size: 2.4rem;
   }
 }
+
+@media (max-width: 700px) {
+  .contato-sedes-lista { 
+    grid-template-columns: 1fr; 
+  }
+}
+
 
 @media (max-width: 600px) {
   .contato-banner {
@@ -218,5 +398,9 @@
 
   .contato-section {
     padding: 3rem 1.5rem;
+  }
+
+  .contato-cta-final { 
+    padding: 2rem 1.25rem; 
   }
 }

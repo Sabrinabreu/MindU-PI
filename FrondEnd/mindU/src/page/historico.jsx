@@ -21,6 +21,7 @@ export function Historico() {
   const [loading, setLoading] = useState(true);
   const [salaAberta, setSalaAberta] = useState(false);
   const [consultaAtiva, setConsultaAtiva] = useState(null);
+  const [processando, setProcessando] = useState(null);
 
   const carregarConsultas = async () => {
     try {
@@ -79,6 +80,23 @@ export function Historico() {
       alert('Consulta cancelada com sucesso.');
     } catch (err) {
       alert('Erro ao cancelar: ' + err.message);
+    }
+  };
+
+  const handleMarcarRealizada = async (id) => {
+    if (!window.confirm('Confirmar que esta consulta foi realizada?')) return;
+    setProcessando(id);
+    try {
+      await api(`/v1/agendamentos/${id}/realizacao`, { method: 'PATCH' });
+      setConsultas((prev) =>
+        prev.map((c) =>
+          c.id === id ? { ...c, statusOriginal: 'REALIZADO' } : c
+        )
+      );
+    } catch (err) {
+      alert('Erro ao confirmar: ' + err.message);
+    } finally {
+      setProcessando(null);
     }
   };
 
@@ -189,14 +207,41 @@ export function Historico() {
 
                 {consulta.status === 'REALIZADA' && (
                   <>
-                    {!isProfissional && (
-                      <>
-                        <button className="btn-outline">Baixar Recibo</button>
-                        <button className="btn-primary">Avaliar Consulta</button>
-                      </>
+                    {/* Profissional: ainda não confirmou no backend */}
+                    {isProfissional && consulta.statusOriginal === 'AGENDADO' && (
+                      <button
+                        className="btn-primary"
+                        onClick={() => handleMarcarRealizada(consulta.id)}
+                        disabled={processando === consulta.id}
+                      >
+                        {processando === consulta.id ? (
+                          'Confirmando...'
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                              check_circle
+                            </span>
+                            Confirmar realização
+                          </>
+                        )}
+                      </button>
                     )}
-                    {isProfissional && (
-                      <button className="btn-outline">Ver Prontuário</button>
+
+                    {/* Beneficiário: aguardando profissional */}
+                    {!isProfissional && consulta.statusOriginal === 'AGENDADO' && (
+                      <span style={{ color: 'var(--text-m)', fontSize: '0.85rem', fontStyle: 'italic' }}>
+                        Aguardando confirmação do profissional
+                      </span>
+                    )}
+
+                    {/* Confirmada no backend */}
+                    {consulta.statusOriginal === 'REALIZADO' && (
+                      <button className="btn-outline" disabled>
+                        <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+                          check_circle
+                        </span>
+                        Concluída
+                      </button>
                     )}
                   </>
                 )}

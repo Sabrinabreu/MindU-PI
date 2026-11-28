@@ -1,0 +1,41 @@
+.sessao-expirada-card {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  max-width: 440px;
+  width: 100%;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.25s ease;
+}
+
+.sessao-expirada-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  background: var(--status-warn-bg);
+  color: var(--status-warn-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sessao-expirada-icon .material-symbols-outlined {
+  font-size: 36px;
+}
+
+.sessao-expirada-card h2 {
+  font-family: var(--fontHeading);
+  font-size: 1.4rem;
+  color: var(--primary);
+  margin: 0 0 0.75rem;
+}
+
+.sessao-expirada-card p {
+  color: var(--text-s);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin-bottom: 1.75rem;
+}

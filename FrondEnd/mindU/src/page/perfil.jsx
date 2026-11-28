@@ -29,12 +29,10 @@ export function Perfil() {
   const [isEditing, setIsEditing] = useState(false);
   const [bloqueioStatus, setBloqueioStatus] = useState(null);
 
-  // Arquivos a enviar no submit (foto + banner do profissional)
   const [fotoFile, setFotoFile] = useState(null);
   const [bannerFile, setBannerFile] = useState(null);
 
   const [novoLocal, setNovoLocal] = useState({ modalidade: 'VIRTUAL' });
-  const [novaDispo, setNovaDispo] = useState({ diaSemana: 'SEGUNDA', horaInicio: '08:00', horaFim: '12:00' });
 
   useEffect(() => {
     const u = getUsuario();
@@ -186,10 +184,6 @@ export function Perfil() {
     setNovoLocal({ modalidade: 'VIRTUAL' });
   };
 
-  const handleAddDispo = () => {
-    setForm((p) => ({ ...p, disponibilidade: [...p.disponibilidade, novaDispo] }));
-  };
-
   const handleCancelarEdicao = () => {
     setForm(originalForm);
     setFotoFile(null);
@@ -202,7 +196,12 @@ export function Perfil() {
       return f.status === 'APROVADO' && f.cns && f.dataNascimento && f.nomeMae && f.sexo;
     }
     if (tipo === 'PROFISSIONAL') {
-      return f.status === 'APROVADO' && f.tipo && f.bio && f.tags && f.tags.length > 0;
+      return (
+        f.status === 'APROVADO' &&
+        f.tipo && f.bio && f.tags?.length > 0 &&
+        f.locais?.length > 0 &&
+        f.disponibilidade?.length > 0
+      );
     }
     return true;
   };
@@ -245,7 +244,6 @@ export function Perfil() {
           body: { nome: form.nome, email: form.email, telefone: form.telefone, bio: form.bio, tipo: form.tipo, tags: form.tags },
         });
 
-        // Upload de foto e banner (se o usuário selecionou)
         if (fotoFile || bannerFile) {
           const fd = new FormData();
           if (fotoFile) fd.append('foto', fotoFile);
@@ -273,9 +271,6 @@ export function Perfil() {
             complemento: form.complemento, bairro: form.bairro, cidade: form.cidade, estado: form.estado,
           },
         });
-      }
-      else if (usuario.tipo === 'ADMIN') {
-        // Admin só pode trocar senha.
       }
 
       const completo = verificarCompleto(usuario.tipo, form);
@@ -362,7 +357,7 @@ export function Perfil() {
     <div className="perfil-page">
       <form className="perfil-card" onSubmit={handleSubmit}>
         {isOnboarding && (
-          <div style={{ background: '#fef08a', color: '#854d0e', padding: '1rem', textAlign: 'center', fontWeight: 'bold' }}>
+          <div style={{ background: 'var(--status-warn-bg)', color: 'var(--status-warn-text)', padding: '1rem', textAlign: 'center', fontWeight: 'bold' }}>
             ⚠️ Complete seu perfil para liberar o acesso total à plataforma!
           </div>
         )}
@@ -414,7 +409,6 @@ export function Perfil() {
             <PerfilProfissional
               form={form} onChange={handleChange} toggle={toggleArrayItem}
               novoLocal={novoLocal} setNovoLocal={setNovoLocal} handleAddLocal={handleAddLocal}
-              novaDispo={novaDispo} setNovaDispo={setNovaDispo} handleAddDispo={handleAddDispo}
               isEditing={isEditing}
             />
           )}
@@ -454,9 +448,66 @@ export function Perfil() {
   );
 }
 
-/* --- COMPONENTES AUXILIARES --- */
+/* ============ COMPONENTES AUXILIARES ============ */
 
-function PerfilProfissional({ form, onChange, toggle, novoLocal, setNovoLocal, handleAddLocal, novaDispo, setNovaDispo, handleAddDispo, isEditing }) {
+function PerfilProfissional({ form, onChange, toggle, novoLocal, setNovoLocal, handleAddLocal, isEditing }) {
+  const [diasSelecionados, setDiasSelecionados] = useState([]);
+  const [horario, setHorario] = useState({ inicio: '08:00', fim: '12:00' });
+
+  // Presets rápidos
+  const PRESETS = [
+    { label: 'Seg–Sex · Manhã (8–12h)', dias: ['SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA'], inicio: '08:00', fim: '12:00' },
+    { label: 'Seg–Sex · Tarde (14–18h)', dias: ['SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA'], inicio: '14:00', fim: '18:00' },
+    { label: 'Seg–Sex · Integral (8–18h)', dias: ['SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA'], inicio: '08:00', fim: '18:00' },
+  ];
+
+  const handlePreset = (preset) => {
+    const novas = preset.dias.map((dia) => ({
+      diaSemana: dia,
+      horaInicio: preset.inicio,
+      horaFim: preset.fim,
+    }));
+    onChange({ target: { name: 'disponibilidade', value: novas } });
+  };
+
+  const toggleDia = (dia) => {
+    setDiasSelecionados((prev) =>
+      prev.includes(dia) ? prev.filter((d) => d !== dia) : [...prev, dia]
+    );
+  };
+
+  const handleAdicionarDispo = () => {
+    if (diasSelecionados.length === 0) return alert('Selecione pelo menos um dia.');
+    if (horario.inicio >= horario.fim) return alert('Hora de início deve ser antes da hora de fim.');
+
+    const novas = diasSelecionados.map((dia) => ({
+      diaSemana: dia,
+      horaInicio: horario.inicio,
+      horaFim: horario.fim,
+    }));
+
+    onChange({ target: { name: 'disponibilidade', value: [...form.disponibilidade, ...novas] } });
+    setDiasSelecionados([]);
+  };
+
+  const removerDispo = (dia, index) => {
+    const dispoDoDia = form.disponibilidade.filter((d) => d.diaSemana === dia);
+    const alvo = dispoDoDia[index];
+    onChange({ target: { name: 'disponibilidade', value: form.disponibilidade.filter((d) => d !== alvo) } });
+  };
+
+  // Agrupa por dia (para exibição)
+  const dispoPorDia = DIAS_SEMANA
+    .map((dia) => ({ dia, horarios: form.disponibilidade.filter((d) => d.diaSemana === dia) }))
+    .filter((g) => g.horarios.length > 0);
+
+  // Soma de horas semanais
+  const totalHoras = form.disponibilidade.reduce((acc, d) => {
+    const [h1, m1] = d.horaInicio.split(':').map(Number);
+    const [h2, m2] = d.horaFim.split(':').map(Number);
+    return acc + ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60;
+  }, 0);
+
   return (
     <>
       <Secao icon="person" iconColor="icon-roxo" titulo="Dados Pessoais">
@@ -486,10 +537,10 @@ function PerfilProfissional({ form, onChange, toggle, novoLocal, setNovoLocal, h
         </div>
       </Secao>
 
-      <Secao icon="location_on" iconColor="icon-verde" titulo="Locais de Atendimento" subtitulo={isEditing ? 'Onde você atende?' : ''}>
+      <Secao icon="location_on" iconColor="icon-verde" titulo="Locais de Atendimento *" subtitulo={isEditing ? 'Após a escolha de modalidade, clique em adicionar.' : ''}>
         <div className="perfil-field full">
           {isEditing && (
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap' }}>
               <select value={novoLocal.modalidade} onChange={(e) => setNovoLocal({ ...novoLocal, modalidade: e.target.value })}>
                 <option value="VIRTUAL">Online</option>
                 <option value="PRESENCIAL">Presencial</option>
@@ -510,25 +561,120 @@ function PerfilProfissional({ form, onChange, toggle, novoLocal, setNovoLocal, h
         </div>
       </Secao>
 
-      <Secao icon="schedule" iconColor="icon-laranja" titulo="Disponibilidade" subtitulo={isEditing ? 'Quando você atende?' : ''}>
+      <Secao icon="schedule" iconColor="icon-laranja" titulo="Disponibilidade *" subtitulo={isEditing ? 'Quando você atende?' : ''}>
         <div className="perfil-field full">
           {isEditing && (
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
-              <select value={novaDispo.diaSemana} onChange={(e) => setNovaDispo({ ...novaDispo, diaSemana: e.target.value })}>
-                {DIAS_SEMANA.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
-              <input type="time" value={novaDispo.horaInicio} onChange={(e) => setNovaDispo({ ...novaDispo, horaInicio: e.target.value })} />
-              <input type="time" value={novaDispo.horaFim} onChange={(e) => setNovaDispo({ ...novaDispo, horaFim: e.target.value })} />
-              <button type="button" className="btn-outline" onClick={handleAddDispo}>Adicionar</button>
+            <>
+              {/* Presets rápidos */}
+              <div style={{ marginBottom: '1.2rem' }}>
+                <label style={{ fontSize: '0.78rem', color: 'var(--text-s)', marginBottom: '0.5rem', display: 'block' }}>
+                  Atalhos rápidos
+                </label>
+                <div className="perfil-presets">
+                  {PRESETS.map((p) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      className="perfil-preset-btn"
+                      onClick={() => handlePreset(p)}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Configuração manual */}
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ fontSize: '0.78rem', color: 'var(--text-s)', marginBottom: '0.5rem', display: 'block' }}>
+                  Ou configure manualmente
+                </label>
+
+                <div className="perfil-dias-chips">
+                  {DIAS_SEMANA.map((dia) => (
+                    <button
+                      key={dia}
+                      type="button"
+                      className={`perfil-dia-chip ${diasSelecionados.includes(dia) ? 'active' : ''}`}
+                      onClick={() => toggleDia(dia)}
+                    >
+                      {dia.slice(0, 3)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="perfil-add-row">
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-s)' }}>De</span>
+                  <input
+                    type="time"
+                    value={horario.inicio}
+                    onChange={(e) => setHorario((p) => ({ ...p, inicio: e.target.value }))}
+                  />
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-s)' }}>até</span>
+                  <input
+                    type="time"
+                    value={horario.fim}
+                    onChange={(e) => setHorario((p) => ({ ...p, fim: e.target.value }))}
+                  />
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={handleAdicionarDispo}
+                    disabled={diasSelecionados.length === 0}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>add</span>
+                    {diasSelecionados.length > 1
+                      ? `Adicionar a ${diasSelecionados.length} dias`
+                      : 'Adicionar'}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Resumo */}
+          {dispoPorDia.length > 0 && (
+            <div className="perfil-dispo-resumo">
+              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>schedule</span>
+              <span>
+                <strong>{totalHoras.toFixed(1)}h</strong> por semana · {dispoPorDia.length} {dispoPorDia.length === 1 ? 'dia' : 'dias'}
+              </span>
             </div>
           )}
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {form.disponibilidade.map((d, i) => (
-              <li key={i} style={{ padding: '8px', background: 'var(--bg)', marginBottom: '5px', borderRadius: '8px' }}>
-                ✓ {d.diaSemana} das {d.horaInicio} às {d.horaFim}
-              </li>
-            ))}
-          </ul>
+
+          {/* Lista agrupada por dia */}
+          {dispoPorDia.length > 0 ? (
+            <div className="perfil-dispo-lista">
+              {dispoPorDia.map(({ dia, horarios }) => (
+                <div key={dia} className="perfil-dispo-grupo">
+                  <span className="perfil-dispo-grupo-dia">{dia.slice(0, 3)}</span>
+                  <div className="perfil-dispo-grupo-horarios">
+                    {horarios.map((h, i) => (
+                      <span key={i} className="perfil-dispo-item">
+                        {h.horaInicio}–{h.horaFim}
+                        {isEditing && (
+                          <button
+                            type="button"
+                            onClick={() => removerDispo(dia, i)}
+                            aria-label="Remover horário"
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>close</span>
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="perfil-dispo-vazio">
+              <span className="material-symbols-outlined" style={{ fontSize: '32px', display: 'block', marginBottom: '0.5rem', color: 'var(--text-m)' }}>
+                event_busy
+              </span>
+              Nenhum horário configurado ainda.
+            </div>
+          )}
         </div>
       </Secao>
     </>
@@ -581,12 +727,7 @@ function PerfilCliente({ form, onChange, isEditing }) {
         </div>
       </Secao>
 
-      <Secao
-        icon="verified_user"
-        iconColor="icon-verde"
-        titulo="Informações de Saúde"
-        subtitulo="Dados obrigatórios para agendar"
-      >
+      <Secao icon="verified_user" iconColor="icon-verde" titulo="Informações de Saúde" subtitulo="Dados obrigatórios para agendar">
         <div className="perfil-field full">
           <label>CNS (SUS) *</label>
           <IMaskInput mask="000 0000 0000 0000" value={form.cns} onAccept={(v) => onChange({ target: { name: 'cns', value: v } })} readOnly={!isEditing} required />

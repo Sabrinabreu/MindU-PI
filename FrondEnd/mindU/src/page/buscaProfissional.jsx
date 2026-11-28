@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProfissionalCard } from '../components/ProfissionalCard';
 import { api, getFotoUrl } from '../api';
@@ -17,6 +17,22 @@ export function BuscaProfissional() {
   const [filtroModalidade, setFiltroModalidade] = useState('TODOS');
   const [filtroEspecialidade, setFiltroEspecialidade] = useState('');
 
+  // Cache: id -> tem disponibilidade configurada? (evita N+1 repetido)
+  const dispoCache = useRef(new Map());
+
+  const temDisponibilidade = async (id) => {
+    if (dispoCache.current.has(id)) return dispoCache.current.get(id);
+    try {
+      const detalhe = await api(`/v1/profissionais/${id}`);
+      const tem = (detalhe.disponibilidadeSemanal?.length || 0) > 0;
+      dispoCache.current.set(id, tem);
+      return tem;
+    } catch {
+      dispoCache.current.set(id, false);
+      return false;
+    }
+  };
+
   useEffect(() => {
     const fetchProfissionais = async () => {
       setLoading(true);
@@ -28,8 +44,23 @@ export function BuscaProfissional() {
 
         const res = await api(`/v1/profissionais?${params.toString()}`);
 
-        let filtrados = res;
-        if (filtroTipo) filtrados = filtrados.filter((p) => p.tipo === filtroTipo);
+        // ETAPA 1 — Filtro sem request extra: bio + tags + modalidades (locais)
+        let candidatos = res.filter(
+          (p) =>
+            p.bio && p.bio.trim() &&
+            p.tags && p.tags.length > 0 &&
+            p.modalidades && p.modalidades.length > 0
+        );
+        if (filtroTipo) candidatos = candidatos.filter((p) => p.tipo === filtroTipo);
+
+        // ETAPA 2 — Verificar disponibilidade (N+1, mas com cache)
+        const verificados = await Promise.all(
+          candidatos.map(async (p) => {
+            const temDispo = await temDisponibilidade(p.id);
+            return temDispo ? p : null;
+          })
+        );
+        const filtrados = verificados.filter(Boolean);
 
         setProfissionais(filtrados);
       } catch (err) {
@@ -127,7 +158,7 @@ export function BuscaProfissional() {
         {!loading && profissionais.length === 0 ? (
           <div className="buscar-vazio">
             <span className="material-symbols-outlined">search_off</span>
-            <p>Nenhum profissional encontrado com esses filtros.</p>
+            <p>Nenhum profissional disponível com esses filtros.</p>
             <button onClick={limparFiltros}>Limpar filtros</button>
           </div>
         ) : (

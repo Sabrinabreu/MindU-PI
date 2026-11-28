@@ -1,122 +1,287 @@
+.planos-section {
+  padding: 5rem 1.5rem;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--code-bg) 100%);
+}
+
+.planos-badge {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 1rem;
+}
+
+/* Grid */
 .plans-container {
   width: 100%;
   max-width: 1300px;
   margin: 0 auto;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
   align-items: stretch;
-  gap: 2rem;
 }
 
+/* Card */
 .plan-card {
-  flex: 1;
-  background-color: var(--code-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 2.5rem 2rem;
+  position: relative;
+  background: var(--code-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 2.5rem 2rem 2rem;
   display: flex;
   flex-direction: column;
-  position: relative;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.25s ease;
 }
 
 .plan-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent);
 }
 
 .plan-card.popular {
-  border: 2px solid var(--accent);
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--code-bg), var(--code-bg)) padding-box,
+    var(--gradient-brand) border-box;
   box-shadow: var(--shadow-accent);
 }
 
-.badge {
+.plan-card.popular:hover {
+  box-shadow: var(--shadow-accent-hover);
+}
+
+/* Badge "Mais popular" */
+.plan-badge-popular {
   position: absolute;
-  top: -12px;
-  align-self: center;
-  background-color: var(--accent);
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.3rem 0.8rem;
-  border-radius: 20px;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  background: var(--gradient-brand);
+  color: #fff;
+  border-radius: 100px;
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: var(--shadow-accent);
+  white-space: nowrap;
+}
+
+.plan-badge-popular .material-symbols-outlined {
+  font-size: 14px;
+  font-variation-settings: 'FILL' 1;
+}
+
+/* Header do card */
+.plan-header {
+  margin-bottom: 1.5rem;
+}
+
+.plan-tagline {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
 }
 
 .plan-card h3 {
   font-family: var(--fontHeading);
   font-size: 1.5rem;
   color: var(--primary);
-  margin-bottom: 1rem;
+  margin: 0;
+  letter-spacing: -0.01em;
 }
 
+/* Preço */
 .plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
   margin-bottom: 1rem;
+  flex-wrap: wrap;
 }
 
 .plan-price .price {
   font-family: var(--fontHeading);
-  font-size: 2.5rem;
+  font-size: 2.8rem;
   font-weight: 700;
   color: var(--primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.plan-price .price.price-consult {
+  font-size: 1.8rem;
+  color: var(--text-s);
 }
 
 .plan-price .period {
+  font-size: 0.88rem;
   color: var(--text-m);
-  font-size: 1rem;
+  font-weight: 500;
 }
 
+/* Descrição */
 .plan-description {
   color: var(--text-s);
-  font-size: 0.95rem;
-  margin-bottom: 1.5rem;
-  line-height: 1.4;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0 0 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
 }
 
+/* Features */
 .plan-features {
   list-style: none;
   padding: 0;
-  margin: 0 0 2rem 0;
-  flex-grow: 1;
+  margin: 0 0 2rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .plan-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
   color: var(--text);
-  font-size: 0.95rem;
-  margin-bottom: 0.8rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
+.plan-features .check-icon {
+  font-size: 20px;
+  color: var(--status-success-text);
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-variation-settings: 'FILL' 1;
+}
+
+/* Botão */
 .btn-plan {
-  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.9rem 1.5rem;
+  background: transparent;
   color: var(--primary);
-  border: 1px solid var(--border);
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
   text-decoration: none;
-  font-weight: 500;
+  font-family: var(--fontBody);
+  font-size: 0.95rem;
+  font-weight: 600;
   text-align: center;
   transition: all 0.2s ease;
 }
 
+.btn-plan .material-symbols-outlined {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
 .btn-plan:hover {
-  background-color: var(--bg);
+  background: var(--bg);
   border-color: var(--primary);
 }
 
-.plan-card .btn-primary {
+.btn-plan:hover .material-symbols-outlined {
+  transform: translateX(4px);
+}
+
+/* Botão do plano popular (primary) */
+.btn-plan-primary {
+  background: var(--gradient-brand);
+  color: #fff;
+  border: none;
+  box-shadow: var(--shadow-accent);
+}
+
+.btn-plan-primary:hover {
+  background: var(--gradient-brand-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-accent-hover);
+}
+
+/* Rodapé */
+.planos-footnote {
+  max-width: 900px;
+  margin: 2.5rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.2rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--text-s);
+  font-size: 0.82rem;
   text-align: center;
 }
 
-@media (max-width: 900px) {
+.planos-footnote .material-symbols-outlined {
+  font-size: 18px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Responsivo */
+@media (max-width: 1024px) {
   .plans-container {
-    flex-direction: column;
-    align-items: center;
-    gap: 2.5rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+  }
+
+  .plan-card:nth-child(3) {
+    grid-column: 1 / -1;
+    max-width: 500px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .planos-section {
+    padding: 3rem 1rem;
+  }
+
+  .plans-container {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .plan-card:nth-child(3) {
+    max-width: none;
   }
 
   .plan-card {
-    width: 100%;
-    max-width: 400px;
-    padding: 2rem 1.5rem;
+    padding: 2rem 1.5rem 1.5rem;
+  }
+
+  .plan-price .price {
+    font-size: 2.2rem;
+  }
+
+  .plan-price .price.price-consult {
+    font-size: 1.5rem;
   }
 }
