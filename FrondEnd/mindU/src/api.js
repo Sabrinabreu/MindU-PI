@@ -75,9 +75,17 @@ export function getIniciais(nome) {
 }
 
 export function getFotoUrl(id) {
-  return `${BASE_URL}/v1/profissionais/${id}/foto`;
+  if (!id) return null;
+  if (tipo === 'PROFISSIONAL') return `${BASE_URL}/v1/profissionais/${id}/foto`;
+  if (tipo === 'BENEFICIARIO') return `${BASE_URL}/v1/clientes/${id}/foto`;
+  if (tipo === 'EMPRESA') return `${BASE_URL}/v1/empresas/${id}/foto`;
+  return null;
 }
 
 export function getBannerUrl(id) {
-  return `${BASE_URL}/v1/profissionais/${id}/banner`;
+  if (!id) return null;
+  if (tipo === 'PROFISSIONAL') return `${BASE_URL}/v1/profissionais/${id}/banner`;
+  if (tipo === 'BENEFICIARIO') return `${BASE_URL}/v1/clientes/${id}/banner`;
+  if (tipo === 'EMPRESA') return `${BASE_URL}/v1/empresas/${id}/banner`;
+  return null;
 }
