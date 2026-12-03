@@ -100,13 +100,13 @@ export function CadastroProfissional({ onBack }) {
             <input
               id="fotoCarteirinha"
               type="file"
-              accept="image/*,.pdf"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
               onChange={(e) => setFotoCarteirinha(e.target.files[0])}
               hidden
             />
             <span className="material-symbols-outlined">cloud_upload</span>
             <span style={{ fontSize: '0.9rem', color: 'var(--glass-text)' }}>
-              {fotoCarteirinha ? fotoCarteirinha.name : 'Clique para enviar (JPG, PNG ou PDF)'}
+              {fotoCarteirinha ? fotoCarteirinha.name : 'Clique para enviar (JPG ou PNG)'}
             </span>
           </label>
         </div>

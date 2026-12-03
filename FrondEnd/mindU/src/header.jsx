@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './css/header.css';
-import { getIniciais, getFotoUrl } from './api';
+import { getIniciais } from './api';
+import { useFotoPerfil } from './hooks/useFotoPerfil';
 import { NotificacoesBell } from './components/notificacoesBell';
 
 export function Header({ usuario, onToggleSidebar }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const fotoPerfil = useFotoPerfil(usuario);
   const [fotoErro, setFotoErro] = useState(false);
 
   useEffect(() => {
@@ -14,10 +16,7 @@ export function Header({ usuario, onToggleSidebar }) {
 
   const closeMenu = () => setIsMenuOpen(false);
 
-  const fotoSrc =
-    usuario?.tipo === 'PROFISSIONAL'
-      ? getFotoUrl(usuario.id)
-      : usuario?.foto;
+  const fotoSrc = fotoPerfil;
 
   const mostrarFoto = fotoSrc && !fotoErro;
 

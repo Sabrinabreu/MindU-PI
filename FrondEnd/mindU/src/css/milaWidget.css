@@ -388,6 +388,28 @@
   font-size: 18px;
 }
 
+.mila-mic {
+  background: var(--bg-dark);
+  box-shadow: none;
+}
+
+.mila-mic.gravando {
+  background: #dc2626;
+  animation: milaMicPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes milaMicPulse {
+  to { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.18); }
+}
+
+.mila-audio-status {
+  padding: 0 0.75rem 0.45rem;
+  color: var(--text-m);
+  background: var(--code-bg);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
 /* Disclaimer */
 .mila-disclaimer {
   margin: 0;

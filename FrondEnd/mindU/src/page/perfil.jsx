@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IMaskInput } from 'react-imask';
-import { getUsuario, getIniciais, api, getFotoUrl, getBannerUrl } from '../api';
+import { getUsuario, getIniciais, api, buscarImagem, limparSessao, getFotoUrl, getBannerUrl } from '../api';
 import '../css/perfil.css';
 
 const INITIAL = {
@@ -25,6 +25,7 @@ export function Perfil() {
   const [originalForm, setOriginalForm] = useState(INITIAL);
   const [loading, setLoading] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const [solicitandoExclusao, setSolicitandoExclusao] = useState(false);
   const [isOnboarding, setIsOnboarding] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [bloqueioStatus, setBloqueioStatus] = useState(null);
@@ -100,8 +101,8 @@ export function Perfil() {
             ...dados,
             locais: dados.locaisAtendimento || [],
             disponibilidade: dados.disponibilidades || [],
-            foto: getFotoUrl(dados.id),
-            banner: getBannerUrl(dados.id),
+            foto: getFotoUrl(dados.id, 'PROFISSIONAL'),
+            banner: getBannerUrl(dados.id, 'PROFISSIONAL'),
           };
           setForm(formInicial);
           setOriginalForm(formInicial);
@@ -117,7 +118,13 @@ export function Perfil() {
         }
         else if (u.tipo === 'EMPRESA') {
           const dados = await api('/v1/empresas/me');
-          const formInicial = { ...INITIAL, ...dados, nome: dados.nomeFantasia || dados.razaoSocial };
+          const [fotoResult, bannerResult] = await Promise.allSettled([
+            buscarImagem(`/v1/empresas/${dados.id}/foto`),
+            buscarImagem(`/v1/empresas/${dados.id}/banner`),
+          ]);
+          const foto = fotoResult.status === 'fulfilled' ? URL.createObjectURL(fotoResult.value) : '';
+          const banner = bannerResult.status === 'fulfilled' ? URL.createObjectURL(bannerResult.value) : '';
+          const formInicial = { ...INITIAL, ...dados, foto, banner, nome: dados.nomeFantasia || dados.razaoSocial };
           setForm(formInicial);
           setOriginalForm(formInicial);
           localStorage.removeItem('mindu_perfil_incompleto');
@@ -271,6 +278,12 @@ export function Perfil() {
             complemento: form.complemento, bairro: form.bairro, cidade: form.cidade, estado: form.estado,
           },
         });
+        if (fotoFile || bannerFile) {
+          const fd = new FormData();
+          if (fotoFile) fd.append('foto', fotoFile);
+          if (bannerFile) fd.append('fotoBanner', bannerFile);
+          await api('/v1/empresas/me/imagens', { method: 'PATCH', body: fd, isFormData: true });
+        }
       }
 
       const completo = verificarCompleto(usuario.tipo, form);
@@ -295,6 +308,24 @@ export function Perfil() {
     }
   };
 
+  const solicitarExclusao = async () => {
+    const confirmar = window.confirm(
+      'Deseja solicitar a exclusão da conta? O pedido será analisado pela equipe e, enquanto estiver em análise, seu acesso será suspenso imediatamente. A exclusão definitiva não acontece neste botão.'
+    );
+    if (!confirmar || solicitandoExclusao) return;
+    setSolicitandoExclusao(true);
+    try {
+      await api('/v1/conta/solicitacao-exclusao', { method: 'POST' });
+      alert('Solicitação registrada. Seu acesso ficará suspenso enquanto a equipe analisa o pedido.');
+      limparSessao();
+      navigate('/login', { replace: true });
+    } catch (err) {
+      alert('Não foi possível solicitar a exclusão: ' + err.message);
+    } finally {
+      setSolicitandoExclusao(false);
+    }
+  };
+
   if (loading || !usuario) {
     return <div className="perfil-page"><div className="loading"><span className="material-symbols-outlined girando">progress_activity</span><p>Carregando…</p></div></div>;
   }
@@ -315,6 +346,7 @@ export function Perfil() {
           <p style={{ color: 'var(--text-m)', marginTop: '1.5rem', fontSize: '0.85rem' }}>
             A página atualiza sozinha a cada 30 segundos.
           </p>
+          <BotaoSolicitarExclusao onSolicitar={solicitarExclusao} carregando={solicitandoExclusao} />
         </div>
       </div>
     );
@@ -330,6 +362,7 @@ export function Perfil() {
             Seu cadastro foi recusado pelo RH da sua empresa.<br />
             Entre em contato com o departamento pessoal para mais informações.
           </p>
+          <BotaoSolicitarExclusao onSolicitar={solicitarExclusao} carregando={solicitandoExclusao} />
         </div>
       </div>
     );
@@ -348,6 +381,7 @@ export function Perfil() {
           <button className="btn-gradient" style={{ marginTop: '2rem' }} onClick={() => window.location.reload()}>
             <span className="material-symbols-outlined">refresh</span> Verificar novamente
           </button>
+          <BotaoSolicitarExclusao onSolicitar={solicitarExclusao} carregando={solicitandoExclusao} />
         </div>
       </div>
     );
@@ -371,7 +405,7 @@ export function Perfil() {
             }}
           >
             <div className="perfil-capa-pattern" />
-            {isEditing && (
+            {isEditing && usuario.tipo !== 'BENEFICIARIO' && (
               <label className="perfil-edit-btn" title="Alterar capa">
                 <span className="material-symbols-outlined">edit</span>
                 <input type="file" accept="image/*" onChange={handleFileChange('banner')} hidden />
@@ -391,7 +425,7 @@ export function Perfil() {
             ) : (
               <div className="avatar-text-grande">{getIniciais(form.nome)}</div>
             )}
-            {isEditing && (
+            {isEditing && usuario.tipo !== 'BENEFICIARIO' && (
               <label className="perfil-edit-avatar-btn" title="Alterar foto">
                 <span className="material-symbols-outlined">photo_camera</span>
                 <input type="file" accept="image/*" onChange={handleFileChange('foto')} hidden />
@@ -422,6 +456,18 @@ export function Perfil() {
             <Campo label="Confirmar nova senha" name="confirmarSenha" type="password" value={form.confirmarSenha} onChange={handleChange} readOnly={!isEditing} full />
           </Secao>
         </div>
+
+        {usuario.tipo !== 'ADMIN' && (
+          <section className="perfil-exclusao-conta" aria-labelledby="titulo-exclusao-conta">
+            <div>
+              <h2 id="titulo-exclusao-conta">Solicitar exclusão da conta</h2>
+              <p>O pedido será analisado pela equipe. Seu acesso é suspenso durante a análise; se for recusado, a conta pode ser reativada.</p>
+            </div>
+            <button type="button" onClick={solicitarExclusao} disabled={solicitandoExclusao}>
+              {solicitandoExclusao ? 'Enviando solicitação…' : 'Solicitar exclusão'}
+            </button>
+          </section>
+        )}
 
         <div className="perfil-actions">
           {!isEditing ? (
@@ -776,6 +822,20 @@ function PerfilAdmin({ form }) {
         </p>
       </div>
     </Secao>
+  );
+}
+
+function BotaoSolicitarExclusao({ onSolicitar, carregando }) {
+  return (
+    <section className="perfil-exclusao-conta perfil-exclusao-conta-bloqueado">
+      <div>
+        <h2>Solicitar exclusão da conta</h2>
+        <p>O pedido será analisado. Seu acesso é suspenso durante a análise.</p>
+      </div>
+      <button type="button" onClick={onSolicitar} disabled={carregando}>
+        {carregando ? 'Enviando solicitação…' : 'Solicitar exclusão'}
+      </button>
+    </section>
   );
 }
 

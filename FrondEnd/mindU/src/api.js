@@ -66,6 +66,21 @@ export async function api(path, { method = "GET", body, isFormData = false } = {
   }
 }
 
+/** Busca uma imagem em rota protegida */
+export async function buscarImagem(path) {
+  const token = getToken();
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const res = await fetch(`${BASE_URL}${path}`, { headers });
+  if (!res.ok) {
+    if (res.status === 401 && token) {
+      limparSessao();
+      window.dispatchEvent(new CustomEvent('sessao-expirada'));
+    }
+    throw new Error(`Não foi possível carregar a imagem (${res.status}).`);
+  }
+  return res.blob();
+}
+
 export function getIniciais(nome) {
   if (!nome) return 'U';
   const partes = nome.trim().split(' ').filter(Boolean);
@@ -74,18 +89,16 @@ export function getIniciais(nome) {
   return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
 }
 
-export function getFotoUrl(id) {
+export function getFotoUrl(id, tipo) {
   if (!id) return null;
   if (tipo === 'PROFISSIONAL') return `${BASE_URL}/v1/profissionais/${id}/foto`;
-  if (tipo === 'BENEFICIARIO') return `${BASE_URL}/v1/clientes/${id}/foto`;
   if (tipo === 'EMPRESA') return `${BASE_URL}/v1/empresas/${id}/foto`;
   return null;
 }
 
-export function getBannerUrl(id) {
+export function getBannerUrl(id, tipo) {
   if (!id) return null;
   if (tipo === 'PROFISSIONAL') return `${BASE_URL}/v1/profissionais/${id}/banner`;
-  if (tipo === 'BENEFICIARIO') return `${BASE_URL}/v1/clientes/${id}/banner`;
   if (tipo === 'EMPRESA') return `${BASE_URL}/v1/empresas/${id}/banner`;
   return null;
 }

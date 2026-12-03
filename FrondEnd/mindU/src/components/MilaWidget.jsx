@@ -7,6 +7,7 @@ import '../css/milaWidget.css';
 
 const MAX_HISTORY_TURNS = 20;
 const MAX_MESSAGE_LENGTH = 4000;
+const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 const ROTAS_SEM_WIDGET = [
   '/login',
@@ -56,8 +57,13 @@ export function MilaWidget() {
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
+  const [gravando, setGravando] = useState(false);
+  const [preparandoAudio, setPreparandoAudio] = useState(false);
   const listaRef = useRef(null);
   const inputRef = useRef(null);
+  const recorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const chunksRef = useRef([]);
 
 
   const { tema } = useTema();
@@ -65,6 +71,20 @@ export function MilaWidget() {
   const fabModo = tema === 'dark' ? 'dark' : 'light';
   const fabSrc = fabModo === 'dark' ? '/mila-dark.png' : '/mila-light.png';
   const fabSemFoto = fabImgErro[fabModo];
+
+  const fecharWidget = () => {
+    const recorder = recorderRef.current;
+    if (recorder?.state === 'recording') {
+      recorder.onstop = null;
+      recorder.stop();
+      chunksRef.current = [];
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setGravando(false);
+      setPreparandoAudio(false);
+    }
+    setAberto(false);
+  };
 
   useEffect(() => {
     if (!aberto) return;
@@ -78,10 +98,18 @@ export function MilaWidget() {
     if (aberto) setTimeout(() => inputRef.current?.focus(), 250);
   }, [aberto]);
 
+  useEffect(() => () => {
+    if (recorderRef.current?.state === 'recording') {
+      recorderRef.current.onstop = null;
+      recorderRef.current.stop();
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
   useEffect(() => {
     if (!aberto) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') setAberto(false);
+      if (e.key === 'Escape') fecharWidget();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -95,6 +123,87 @@ export function MilaWidget() {
       .slice(1)
       .slice(-MAX_HISTORY_TURNS)
       .map((m) => ({ role: m.role, content: m.content }));
+
+  const enviarAudio = async (blob, mimeType) => {
+    if (!blob.size) return setErro('Não foi possível capturar áudio. Tente novamente.');
+    if (blob.size > MAX_AUDIO_BYTES) {
+      return setErro('O áudio passou de 10 MB. Grave uma mensagem mais curta.');
+    }
+    const extensao = mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp4') ? 'm4a' : 'webm';
+    const arquivo = new File([blob], `mensagem-mila.${extensao}`, { type: mimeType });
+    const contextoTexto = texto.trim();
+    const fd = new FormData();
+    fd.append('file', arquivo);
+    if (contextoTexto) fd.append('message', contextoTexto);
+    fd.append('history', JSON.stringify(montarHistorico()));
+    setErro('');
+    setEnviando(true);
+    setTexto('');
+    setMensagens((prev) => [...prev, {
+      role: 'user', content: contextoTexto ? `Mensagem de voz: ${contextoTexto}` : 'Mensagem de voz',
+    }]);
+    try {
+      const res = await api('/v1/chat/audio', { method: 'POST', body: fd, isFormData: true });
+      const resposta = res?.response || 'Desculpe, não consegui responder agora.';
+      const transcricao = res?.transcription ? `**Entendi:** ${res.transcription}\n\n` : '';
+      setMensagens((prev) => [...prev, { role: 'assistant', content: `${transcricao}${resposta}` }]);
+    } catch (err) {
+      setErro(err.message || 'Erro ao enviar o áudio para a Mila.');
+      setMensagens((prev) => prev.slice(0, -1));
+    } finally {
+      setEnviando(false);
+      inputRef.current?.focus();
+    }
+  };
+
+  const alternarGravacao = async () => {
+    if (gravando) {
+      recorderRef.current?.stop();
+      setGravando(false);
+      setPreparandoAudio(true);
+      return;
+    }
+    if (enviando || preparandoAudio) return;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      setErro('Este navegador não oferece gravação de áudio. Tente usar um navegador atualizado em HTTPS.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const formatos = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'];
+      const mimeType = formatos.find((tipo) => MediaRecorder.isTypeSupported(tipo));
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      chunksRef.current = [];
+      recorderRef.current = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data?.size) chunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => {
+        setErro('Falha ao gravar o áudio. Verifique a permissão do microfone.');
+        setGravando(false);
+        setPreparandoAudio(false);
+      };
+      recorder.onstop = () => {
+        const tipoReal = recorder.mimeType || mimeType || 'audio/webm';
+        const blob = new Blob(chunksRef.current, { type: tipoReal });
+        chunksRef.current = [];
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        setPreparandoAudio(false);
+        enviarAudio(blob, tipoReal.split(';')[0].toLowerCase());
+      };
+      recorder.start();
+      setErro('');
+      setGravando(true);
+    } catch (err) {
+      setErro(err.name === 'NotAllowedError'
+        ? 'Permita o acesso ao microfone nas configurações do navegador.'
+        : 'Não foi possível iniciar o microfone.');
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+  };
 
   const handleEnviar = async (e) => {
     e?.preventDefault();
@@ -152,7 +261,7 @@ export function MilaWidget() {
             </div>
             <button
               className="mila-close"
-              onClick={() => setAberto(false)}
+              onClick={fecharWidget}
               aria-label="Fechar chat"
             >
               <span className="material-symbols-outlined">close</span>
@@ -214,9 +323,19 @@ export function MilaWidget() {
               disabled={enviando}
             />
             <button
+              type="button"
+              className={`mila-send mila-mic ${gravando ? 'gravando' : ''}`}
+              onClick={alternarGravacao}
+              disabled={enviando || preparandoAudio}
+              aria-label={gravando ? 'Parar gravação' : preparandoAudio ? 'Preparando áudio' : 'Gravar mensagem de voz'}
+              title={gravando ? 'Parar e enviar gravação' : 'Gravar mensagem de voz'}
+            >
+              <span className="material-symbols-outlined">{gravando ? 'stop' : preparandoAudio ? 'hourglass_top' : 'mic'}</span>
+            </button>
+            <button
               type="submit"
               className="mila-send"
-              disabled={!texto.trim() || enviando}
+              disabled={!texto.trim() || enviando || gravando || preparandoAudio}
               aria-label="Enviar mensagem"
             >
               <span className="material-symbols-outlined">send</span>
@@ -233,7 +352,7 @@ export function MilaWidget() {
 
       <button
         className={`mila-fab ${aberto ? 'mila-fab-open' : ''}`}
-        onClick={() => setAberto((v) => !v)}
+        onClick={() => aberto ? fecharWidget() : setAberto(true)}
         aria-label={aberto ? 'Fechar chat da Mila' : 'Abrir chat da Mila'}
         title={aberto ? 'Fechar chat' : 'Conversar com a Mila'}
       >

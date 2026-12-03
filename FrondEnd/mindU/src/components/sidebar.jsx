@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { limparSessao, getIniciais, getFotoUrl } from '../api';
+import { limparSessao, getIniciais } from '../api';
 import { useTema } from '../hooks/useTema';
+import { useFotoPerfil } from '../hooks/useFotoPerfil';
 import '../css/sidebar.css';
 
 const MENUS_POR_TIPO = {
@@ -36,6 +37,8 @@ export function Sidebar({ usuario, isOpen, onClose }) {
   const { tema, toggleTema } = useTema();
   const [fotoErro, setFotoErro] = useState(false);
 
+  const fotoPerfil = useFotoPerfil(usuario);
+
   // Recalcula quando o usuário muda (login/logout/troca de foto)
   useEffect(() => {
     setFotoErro(false);
@@ -45,12 +48,7 @@ export function Sidebar({ usuario, isOpen, onClose }) {
 
   const links = MENUS_POR_TIPO[usuario.tipo] || [];
 
-  // Foto do profissional vem do endpoint /v1/profissionais/{id}/foto;
-  // empresa/beneficiário/admin usam iniciais (sem endpoint de foto).
-  const fotoSrc =
-    usuario.tipo === 'PROFISSIONAL'
-      ? getFotoUrl(usuario.id)
-      : usuario.foto;
+  const fotoSrc = fotoPerfil;
 
   const mostrarFoto = fotoSrc && !fotoErro;
 

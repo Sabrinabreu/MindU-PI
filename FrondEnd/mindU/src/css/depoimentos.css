@@ -10,14 +10,23 @@
 }
 
 .carousel-viewport {
-  overflow: hidden;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
   width: 100%;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
+
+.carousel-viewport::-webkit-scrollbar { display: none; }
 
 .carousel-track {
   display: flex;
   gap: 1.5rem;
-  transition: transform 0.5s ease;
+  width: 100%;
 }
 
 .testimonial-card {
@@ -29,6 +38,8 @@
   display: flex;
   flex-direction: column;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .testimonial-card:hover {

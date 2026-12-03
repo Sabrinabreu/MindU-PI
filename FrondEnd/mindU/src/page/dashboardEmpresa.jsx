@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, getIniciais } from '../api';
+import { useFotoPerfil } from '../hooks/useFotoPerfil';
 import '../css/dashboardEmpresa.css';
 
 export function DashboardEmpresa() {
   const navigate = useNavigate();
   
   const [empresa, setEmpresa] = useState(null);
+  const fotoEmpresa = useFotoPerfil(empresa ? { id: empresa.id, tipo: 'EMPRESA' } : null);
+  const [fotoEmpresaErro, setFotoEmpresaErro] = useState(false);
   const [beneficiarios, setBeneficiarios] = useState([]);
   const [loading, setLoading] = useState(true);
   
@@ -148,7 +151,17 @@ export function DashboardEmpresa() {
       <aside className="dash-col-direita">
         <div className="dash-perfil-top">
           <h3>Meu perfil</h3>
-          <div className="dash-logo-placeholder"><span className="material-symbols-outlined">corporate_fare</span></div>
+          <div className="dash-logo-placeholder">
+            {fotoEmpresa && !fotoEmpresaErro ? (
+              <img
+                src={fotoEmpresa}
+                alt={`Logo de ${empresa.nomeFantasia || empresa.razaoSocial || 'empresa'}`}
+                onError={() => setFotoEmpresaErro(true)}
+              />
+            ) : (
+              <span className="material-symbols-outlined">corporate_fare</span>
+            )}
+          </div>
           <h2>{empresa.nomeFantasia}</h2>
           <span className="dash-plano-tag">{empresa.plano}</span>
           <button className="btn-text" onClick={() => setShowModalPlano(true)}>Mais detalhes</button>

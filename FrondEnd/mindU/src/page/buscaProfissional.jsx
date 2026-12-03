@@ -168,7 +168,7 @@ export function BuscaProfissional() {
               profissional={{
                 ...prof,
                 especialidades: prof.tags || [],
-                foto: getFotoUrl(prof.id),
+                foto: getFotoUrl(prof.id, 'PROFISSIONAL'),
               }}
               onAgendar={handleAgendar}
             />

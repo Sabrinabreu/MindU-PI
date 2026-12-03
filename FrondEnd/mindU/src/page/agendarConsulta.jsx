@@ -60,10 +60,8 @@ export function AgendarConsulta() {
       setLoading(true);
       try {
         const dataFormatada = formatarDataLocal(dataSelecionada);
-        const res = await api(`/v1/profissionais/${profissional.id}/horarios-disponiveis`, {
-          method: 'POST',
-          body: { data: dataFormatada },
-        });
+        const query = new URLSearchParams({ data: dataFormatada });
+        const res = await api(`/v1/profissionais/${profissional.id}/horarios-disponiveis?${query}`);
 
         const horariosFormatados = res.map((iso) => {
           const hora = iso.split('T')[1].substring(0, 5);
@@ -135,7 +133,7 @@ export function AgendarConsulta() {
           <div style={{ width: 80, height: 80, margin: '0 auto 0.5rem' }}>
             {!fotoErro ? (
               <img
-                src={getFotoUrl(profissional.id)}
+                src={getFotoUrl(profissional.id, 'PROFISSIONAL')}
                 alt={profissional.nome}
                 style={{
                   width: 80,
