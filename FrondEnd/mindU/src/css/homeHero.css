@@ -6,6 +6,12 @@
   overflow: hidden;
 }
 
+:root[data-theme="dark"] .home-hero {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(108, 92, 231, 0.2), transparent 34%),
+    linear-gradient(135deg, #090812 0%, #141126 52%, #211a3d 100%);
+}
+
 .home-hero::before {
   content: '';
   position: absolute;
@@ -165,6 +171,21 @@
   z-index: 2;
 }
 
+:root[data-theme="dark"] .hero-card-main {
+  background: #1b1a24;
+  border: 1px solid rgba(190, 181, 255, 0.18);
+}
+
+:root[data-theme="dark"] .hero-card-header,
+:root[data-theme="dark"] .hero-card-footer {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .hero-info strong { color: #f3f0ff; }
+:root[data-theme="dark"] .hero-info span,
+:root[data-theme="dark"] .hero-card-title { color: #b8b3c8; }
+:root[data-theme="dark"] .hero-time { color: #ded9ec; }
+
 .hero-card-header {
   display: flex;
   gap: 0.35rem;
@@ -277,6 +298,12 @@
   font-weight: 600;
   color: #333;
   z-index: 3;
+}
+
+:root[data-theme="dark"] .hero-chip {
+  background: #242132;
+  border: 1px solid rgba(190, 181, 255, 0.18);
+  color: #f0edfa;
 }
 
 .hero-chip .material-symbols-outlined {

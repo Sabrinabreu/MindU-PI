@@ -367,6 +367,54 @@
   background: var(--code-bg);
 }
 
+.perfil-exclusao-conta {
+  margin: 0 2rem 1.2rem;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #fca5a5;
+  border-radius: 14px;
+  background: color-mix(in srgb, #fee2e2 35%, var(--code-bg));
+}
+
+.perfil-exclusao-conta h2 {
+  margin: 0 0 0.35rem;
+  color: #991b1b;
+  font-size: 1rem;
+}
+
+.perfil-exclusao-conta p {
+  margin: 0;
+  color: var(--text-s);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.perfil-exclusao-conta button {
+  flex-shrink: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid #dc2626;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.perfil-exclusao-conta button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.perfil-exclusao-conta-bloqueado {
+  margin: 2rem 0 0;
+  text-align: left;
+}
+
 /* ===== DISPONIBILIDADE (novo layout) ===== */
 .perfil-presets {
   display: flex;
@@ -565,6 +613,12 @@
   .perfil-actions {
     padding: 1rem 1.4rem;
     flex-direction: column-reverse;
+  }
+
+  .perfil-exclusao-conta {
+    margin: 0 1.2rem 1rem;
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .btn-cancelar,

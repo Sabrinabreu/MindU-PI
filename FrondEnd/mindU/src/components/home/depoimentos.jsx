@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../../css/depoimentos.css';
 
 export function Depoimentos() {
@@ -45,15 +45,18 @@ export function Depoimentos() {
     },
   ];
 
+  const cardsPorLargura = (largura) => largura <= 700 ? 1 : largura <= 1024 ? 2 : 3;
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [cardsPerView, setCardsPerView] = useState(3);
+  const [cardsPerView, setCardsPerView] = useState(() => cardsPorLargura(window.innerWidth));
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
 
   // Ajusta quantos cards aparecem conforme o tamanho da tela
   useEffect(() => {
     const updateCardsPerView = () => {
-      if (window.innerWidth <= 700) setCardsPerView(1);
-      else if (window.innerWidth <= 1024) setCardsPerView(2);
-      else setCardsPerView(3);
+      const quantidade = cardsPorLargura(window.innerWidth);
+      setCardsPerView(quantidade);
+      setCurrentIndex((indice) => Math.min(indice, Math.max(0, testimonials.length - quantidade)));
     };
     updateCardsPerView();
     window.addEventListener('resize', updateCardsPerView);
@@ -62,13 +65,37 @@ export function Depoimentos() {
 
   const maxIndex = Math.max(0, testimonials.length - cardsPerView);
 
-  // Garante que o índice não ultrapasse o limite ao redimensionar
-  useEffect(() => {
-    if (currentIndex > maxIndex) setCurrentIndex(maxIndex);
-  }, [cardsPerView, currentIndex, maxIndex]);
+  const irPara = (indice) => {
+    const indiceSeguro = Math.min(Math.max(indice, 0), maxIndex);
+    const viewport = viewportRef.current;
+    const trilho = trackRef.current;
+    const cartao = trilho?.children[indiceSeguro];
+    if (viewport && cartao) {
+      const esquerda = cartao.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft;
+      viewport.scrollTo({ left: esquerda, behavior: 'smooth' });
+    }
+    setCurrentIndex(indiceSeguro);
+  };
 
-  const next = () => setCurrentIndex((i) => (i >= maxIndex ? 0 : i + 1));
-  const prev = () => setCurrentIndex((i) => (i <= 0 ? maxIndex : i - 1));
+  const atualizarIndiceDoScroll = () => {
+    const viewport = viewportRef.current;
+    const trilho = trackRef.current;
+    if (!viewport || !trilho?.children.length) return;
+    const esquerdaViewport = viewport.getBoundingClientRect().left;
+    let indiceMaisProximo = 0;
+    let menorDistancia = Infinity;
+    Array.from(trilho.children).forEach((cartao, indice) => {
+      const distancia = Math.abs(cartao.getBoundingClientRect().left - esquerdaViewport);
+      if (distancia < menorDistancia) {
+        menorDistancia = distancia;
+        indiceMaisProximo = indice;
+      }
+    });
+    setCurrentIndex(Math.min(indiceMaisProximo, maxIndex));
+  };
+
+  const next = () => irPara(currentIndex >= maxIndex ? 0 : currentIndex + 1);
+  const prev = () => irPara(currentIndex <= 0 ? maxIndex : currentIndex - 1);
 
   const renderStars = (rating) => {
     return Array.from({ length: 5 }, (_, i) => (
@@ -94,18 +121,23 @@ export function Depoimentos() {
           ‹
         </button>
 
-        <div className="carousel-viewport">
+        <div
+          className="carousel-viewport"
+          ref={viewportRef}
+          onScroll={atualizarIndiceDoScroll}
+          role="region"
+          aria-label="Depoimentos. Deslize para navegar entre os cartões."
+          tabIndex={0}
+        >
           <div
             className="carousel-track"
-            style={{
-              transform: `translateX(-${currentIndex * (100 / cardsPerView)}%)`,
-            }}
+            ref={trackRef}
           >
             {testimonials.map((t, index) => (
               <div
                 key={index}
                 className="testimonial-card"
-                style={{ flex: `0 0 ${100 / cardsPerView}%` }}
+                style={{ flex: `0 0 calc((100% - ${(cardsPerView - 1) * 24}px) / ${cardsPerView})` }}
               >
                 <div className="testimonial-rating">{renderStars(t.rating)}</div>
 
@@ -137,7 +169,7 @@ export function Depoimentos() {
           <button
             key={i}
             className={`dot ${i === currentIndex ? 'active' : ''}`}
-            onClick={() => setCurrentIndex(i)}
+            onClick={() => irPara(i)}
             aria-label={`Ir para o slide ${i + 1}`}
           />
         ))}

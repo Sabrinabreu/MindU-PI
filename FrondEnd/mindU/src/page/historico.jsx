@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getUsuario, api } from '../api';
+import { getUsuario, api, getIniciais, getFotoUrl } from '../api';
 import { JitsiMeeting } from '@jitsi/react-sdk';
 import '../css/historico.css';
 
@@ -50,6 +50,7 @@ export function Historico() {
           hora: dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           nomeExibicao,
           papelExibicao,
+          foto: isProfissional ? null : getFotoUrl(ag.profissionalId, 'PROFISSIONAL'),
           modalidade: ag.modalidade === 'VIRTUAL' ? 'ONLINE' : ag.modalidade,
           status: statusVisual,
           statusOriginal: ag.status,
@@ -172,9 +173,7 @@ export function Historico() {
           consultasFiltradas.map((consulta) => (
             <div key={consulta.id} className="historico-card glass-card">
               <div className="hist-profile">
-                <div className="avatar-iniciais">
-                  {consulta.nomeExibicao.charAt(0).toUpperCase()}
-                </div>
+                <AvatarConsulta nome={consulta.nomeExibicao} foto={consulta.foto} />
                 <div>
                   <h3>{consulta.nomeExibicao}</h3>
                   <span>
@@ -341,4 +340,12 @@ export function Historico() {
       )}
     </div>
   );
+}
+
+function AvatarConsulta({ nome, foto }) {
+  const [fotoErro, setFotoErro] = useState(false);
+  if (foto && !fotoErro) {
+    return <img src={foto} alt={`Foto de ${nome}`} onError={() => setFotoErro(true)} />;
+  }
+  return <div className="avatar-iniciais">{getIniciais(nome)}</div>;
 }

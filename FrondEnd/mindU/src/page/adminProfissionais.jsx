@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api, BASE_URL, getIniciais } from '../api';
+import { api, buscarImagem, BASE_URL, getIniciais } from '../api';
 import '../css/adminProfissionais.css';
 
 const TABS = [
@@ -255,13 +255,33 @@ export function AdminProfissionais() {
 
 function AdminCard({ prof, prazo, processandoEste, onPreview, onConfirmar }) {
   const [fotoErro, setFotoErro] = useState(false);
+  const [fotoUrl, setFotoUrl] = useState('');
+
+  useEffect(() => {
+    let ativa = true;
+    let urlTemporaria = '';
+    setFotoErro(false);
+    buscarImagem(`/v1/admin/profissionais/${prof.id}/foto`)
+      .then((blob) => {
+        if (!ativa) return;
+        urlTemporaria = URL.createObjectURL(blob);
+        setFotoUrl(urlTemporaria);
+      })
+      .catch(() => {
+        if (ativa) setFotoErro(true);
+      });
+    return () => {
+      ativa = false;
+      if (urlTemporaria) URL.revokeObjectURL(urlTemporaria);
+    };
+  }, [prof.id]);
 
   return (
     <div className="admin-prof-card">
       <div className="admin-prof-card-top">
         {!fotoErro ? (
           <img
-            src={`${BASE_URL}/v1/admin/profissionais/${prof.id}/foto`}
+            src={fotoUrl}
             alt={prof.nome}
             className="admin-prof-avatar"
             style={{ objectFit: 'cover' }}
