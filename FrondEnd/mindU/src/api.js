@@ -1,4 +1,8 @@
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://mindu-api.onrender.com";
+const API_BASE_URL_PADRAO = import.meta.env.DEV
+  ? "http://localhost:8080"
+  : "https://mindu-api.onrender.com";
+
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || API_BASE_URL_PADRAO;
 
 export function getToken() {
   return localStorage.getItem("mindu_token");
@@ -76,16 +80,10 @@ export function getIniciais(nome) {
 
 export function getFotoUrl(id) {
   if (!id) return null;
-  if (tipo === 'PROFISSIONAL') return `${BASE_URL}/v1/profissionais/${id}/foto`;
-  if (tipo === 'BENEFICIARIO') return `${BASE_URL}/v1/clientes/${id}/foto`;
-  if (tipo === 'EMPRESA') return `${BASE_URL}/v1/empresas/${id}/foto`;
-  return null;
+  return `${BASE_URL}/v1/profissionais/${id}/foto`;
 }
 
 export function getBannerUrl(id) {
   if (!id) return null;
-  if (tipo === 'PROFISSIONAL') return `${BASE_URL}/v1/profissionais/${id}/banner`;
-  if (tipo === 'BENEFICIARIO') return `${BASE_URL}/v1/clientes/${id}/banner`;
-  if (tipo === 'EMPRESA') return `${BASE_URL}/v1/empresas/${id}/banner`;
-  return null;
+  return `${BASE_URL}/v1/profissionais/${id}/banner`;
 }

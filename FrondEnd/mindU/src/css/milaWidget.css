@@ -373,6 +373,51 @@
   box-shadow: 0 4px 12px rgba(108, 92, 231, 0.35);
 }
 
+.mila-audio {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.mila-audio:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--accent);
+  color: #fff;
+}
+
+.mila-audio:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mila-audio-recording,
+.mila-audio-recording:hover:not(:disabled) {
+  color: #fff;
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.mila-audio .material-symbols-outlined {
+  font-size: 19px;
+}
+
+.mila-recording-status {
+  padding: 0.4rem 0.75rem 0;
+  background: var(--code-bg);
+  color: #dc2626;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .mila-send:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(108, 92, 231, 0.5);

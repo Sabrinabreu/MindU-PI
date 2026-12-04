@@ -15,27 +15,31 @@ A empresa contratante **não tem acesso** a nenhuma informação pessoal, histó
 ## Como Executar o Projeto
 
 ### Pré-requisitos
-Você vai precisar ter instalado em sua máquina as seguintes ferramentas:
-*   [Git]
-*   [Node.js]
+- Git
+- Node.js (a versão 24 instalada foi usada nesta auditoria; o projeto não fixa uma versão em `engines` ou `.nvmrc`)
+- npm
 
 ### Clonando e Rodando
 
-```bash
-# Clone este repositório
-$ git clone https://github.com/Sabrinabreu/MindU-PI.git
+```powershell
+# Acesse a pasta mindU deste repositório
+Set-Location FrondEnd/mindU
 
-# Acesse a pasta do projeto
-$ cd MindU-PI
+# Instale exatamente as versões do lockfile
+npm ci
 
-# Instale as dependências
-$ npm install
+# Opcional: copie .env.example para .env.local e ajuste a URL da API
+Copy-Item .env.example .env.local
 
-# Execute a aplicação no modo desenvolvimento
-$ npm run dev
+# Inicie o Vite
+npm run dev
 
-$ acessar em http://localhost:5173/
+# Abra http://localhost:5173/
 ```
+
+`VITE_API_BASE_URL` escolhe a URL base da API Java. Em desenvolvimento, o padrão é `http://localhost:8080`; o site conversa com a API por HTTP/JSON, JWT Bearer e multipart nos formulários de profissional e no envio de áudio à Mila. No chat, use o botão de microfone para gravar e toque novamente para transcrever. O navegador pedirá acesso ao microfone; em hosts fora de `localhost`, use HTTPS. Ao parar a gravação, o áudio segue para POST /v1/chat/transcricao; a transcrição entra no campo de mensagem para revisão e envio manual. A rota de conversa por áudio permanece disponível para outros clientes. Para outro ambiente, defina `VITE_API_BASE_URL` em `.env.local` (não versionado). O CORS padrão do backend libera `http://localhost:5173`.
+
+O `.gitignore` exclui `node_modules` e `.env.local`. Se o npm não conseguir acessar o registry, `npm ci` não termina e o build não pode ser validado.
 
 ---
 
